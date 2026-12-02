@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F4EF">
+<title>Hunter 복습카드</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one-column phone app — sticky header, one view per tab, fixed bottom tab bar */
+:root {
+  --bg: #F5F4EF; --surface: #FFFFFF; --sunk: #EFEDE7; --line: #E3E1DA; --line-strong: #D4D2CA;
+  --fg: #1B1B1F; --muted: #5F5E66;
+  --blue: #1F4FCF; --blue-soft: #E8EEFC; --orange: #B5410E; --orange-soft: #FCEDE4;
+  --green: #1D6B47; --green-soft: #E3F2EA;
+  --back-bg: #1B1B1F; --back-fg: #FFFFFF; --back-muted: #B9B8C0; --back-panel: #2A2A31; --back-bad: #FFB38A; --back-fix: #9DB8FF;
+  --font: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141417; --surface: #1E1E23; --sunk: #26262C; --line: #33333B; --line-strong: #44444D;
+  --fg: #F1F0F3; --muted: #A9A8B2;
+  --blue: #8FAEFF; --blue-soft: #1F2A4A; --orange: #FF9E6E; --orange-soft: #3A2419;
+  --green: #7FD3A8; --green-soft: #183326;
+  --back-bg: #F1F0F3; --back-fg: #1B1B1F; --back-muted: #5F5E66; --back-panel: #E3E1DA; --back-bad: #B5410E; --back-fix: #1F4FCF;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #141417; --surface: #1E1E23; --sunk: #26262C; --line: #33333B; --line-strong: #44444D;
+  --fg: #F1F0F3; --muted: #A9A8B2;
+  --blue: #8FAEFF; --blue-soft: #1F2A4A; --orange: #FF9E6E; --orange-soft: #3A2419;
+  --green: #7FD3A8; --green-soft: #183326;
+  --back-bg: #F1F0F3; --back-fg: #1B1B1F; --back-muted: #5F5E66; --back-panel: #E3E1DA; --back-bad: #B5410E; --back-fix: #1F4FCF;
+  color-scheme: dark }
+
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; -webkit-tap-highlight-color: transparent; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+button, select { font-family: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.app { max-width: 480px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 calc(84px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 14px 10px; display: flex; flex-direction: column; gap: 10px; }
+.brand { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.brand h1 { margin: 0; font-size: 20px; font-weight: 700; text-wrap: balance; }
+.brand span { font-size: 12px; color: var(--muted); }
+.filters { display: flex; gap: 8px; }
+.filters select { flex: 1 1 0; min-width: 0; height: 40px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface); padding: 0 10px; font-size: 14px; }
+
+main { flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.view { display: flex; flex-direction: column; gap: 14px; }
+[hidden] { display: none !important; }
+
+/* progress */
+.progress { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--blue); border-radius: 3px; transition: width .2s; }
+
+/* flip card */
+.card { min-height: 430px; width: 100%; box-sizing: border-box; border-radius: 20px; padding: 24px 22px; display: flex; flex-direction: column; gap: 18px; text-align: left; border: 1px solid var(--line); background: var(--surface); }
+.card.back { background: var(--back-bg); color: var(--back-fg); border-color: var(--back-bg); }
+.card.anim { animation: flipin .3s ease-out; }
+@keyframes flipin { from { transform: perspective(900px) rotateY(-80deg); opacity: .5 } to { transform: none; opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .card.anim { animation: none; } .bar i { transition: none; } }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip { align-self: flex-start; font-size: 12px; font-weight: 600; color: var(--blue); background: var(--blue-soft); padding: 6px 10px; border-radius: 999px; }
+.chip.expr { color: var(--green); background: var(--green-soft); }
+.badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--orange); background: var(--orange-soft); padding: 6px 10px; border-radius: 999px; }
+.repeat-line { display: flex; flex-direction: column; gap: 4px; background: var(--orange-soft); border-radius: 12px; padding: 12px 14px; }
+.repeat-line b { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--orange); }
+.repeat-line span { font-size: 13px; line-height: 1.5; color: var(--muted); }
+.label { font-size: 12px; color: var(--muted); letter-spacing: .02em; }
+.back .label { color: var(--back-muted); }
+.ko { font-size: 25px; line-height: 1.4; font-weight: 600; text-wrap: balance; }
+.en { font-size: 23px; line-height: 1.45; font-weight: 600; }
+.hints { display: flex; flex-wrap: wrap; gap: 6px; }
+.hints span { font-size: 14px; font-weight: 500; background: var(--sunk); border: 1px solid var(--line); padding: 6px 10px; border-radius: 8px; }
+.tap { margin-top: auto; font-size: 13px; color: var(--muted); text-align: center; }
+.back .tap { color: var(--back-muted); }
+.fixrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 18px; }
+.bad { color: var(--orange); text-decoration: line-through; }
+.fix { color: var(--blue); font-weight: 700; }
+.back .bad { color: var(--back-bad); } .back .fix { color: var(--back-fix); }
+.why { background: var(--back-panel); border-radius: 12px; padding: 14px 16px; font-size: 15px; line-height: 1.55; }
+.sep { height: 1px; background: var(--back-muted); opacity: .35; }
+.listen { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--back-muted); background: transparent; color: var(--back-fg); font-size: 14px; font-weight: 600; }
+
+.row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.btn { height: 52px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 16px; font-weight: 600; }
+.btn.primary { border: 0; background: var(--blue); color: #FFFFFF; }
+:root[data-theme="dark"] .btn.primary { color: #141417; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.primary { color: #141417; } }
+.btn.dark { border: 0; background: var(--fg); color: var(--bg); }
+.toggle { align-self: center; display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; font-size: 14px; color: var(--muted); padding: 8px; }
+
+/* list */
+.count { font-size: 22px; font-weight: 700; }
+.item { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.item .top { display: flex; gap: 10px; align-items: baseline; }
+.item .id { font-size: 12px; font-weight: 700; color: var(--muted); min-width: 64px; font-variant-numeric: tabular-nums; }
+.item .k { font-size: 14px; line-height: 1.45; color: var(--muted); min-width: 0; flex: 1; }
+.pair { display: flex; gap: 8px; align-items: center; padding-left: 74px; }
+.tag { flex-shrink: 0; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 3px 6px; }
+.tag.b { color: var(--orange); background: var(--orange-soft); }
+.tag.f { color: var(--blue); background: var(--blue-soft); }
+.pair .bad, .pair .fix { font-size: 17px; min-width: 0; }
+.item .w { padding-left: 74px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.item .badge { align-self: flex-start; flex-shrink: 0; padding: 3px 8px; font-size: 11px; }
+.empty { padding: 32px 8px; text-align: center; color: var(--muted); line-height: 1.6; }
+.section-title { font-size: 15px; font-weight: 700; margin-top: 4px; }
+.repeat { background: var(--orange-soft); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.repeat .head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.repeat b { font-size: 15px; }
+.repeat .n { font-size: 12px; font-weight: 700; color: var(--orange); flex-shrink: 0; }
+.repeat .e { font-size: 16px; font-weight: 600; color: var(--blue); }
+.repeat .w { font-size: 13px; line-height: 1.5; color: var(--muted); }
+
+/* notes */
+.note-day { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.note-day h2 { margin: 0; font-size: 18px; }
+.note-day h3 { margin: 6px 0 0; font-size: 13px; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
+.note { display: flex; flex-direction: column; gap: 4px; padding: 10px 0; border-top: 1px solid var(--line); }
+.note .t { font-size: 14px; font-weight: 600; }
+.note .e { font-size: 16px; color: var(--blue); line-height: 1.45; }
+.note .w { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.say-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.say { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 15px; font-weight: 600; color: var(--blue); }
+
+/* review */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+.stat span { font-size: 12px; color: var(--muted); }
+.stat b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.stat b.blue { color: var(--blue); } .stat b.orange { color: var(--orange); }
+.rcard { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 12px; min-height: 300px; box-sizing: border-box; }
+.rcard .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.again-tag { font-size: 12px; font-weight: 700; color: var(--orange); background: var(--orange-soft); padding: 4px 8px; border-radius: 999px; }
+.answer { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 14px; }
+.answer .en { font-size: 19px; color: var(--blue); }
+.answer .why { background: var(--sunk); font-size: 14px; }
+.grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.grade { height: 64px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; border: 1px solid var(--line-strong); background: var(--surface); }
+.grade b { font-size: 15px; } .grade small { font-size: 12px; font-weight: 500; }
+.grade.again { border: 2px solid var(--orange); color: var(--orange); }
+.grade.good { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+.grade.easy { border: 0; background: var(--blue); color: #FFFFFF; }
+:root[data-theme="dark"] .grade.easy { color: #141417; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .grade.easy { color: #141417; } }
+.plan { display: flex; justify-content: space-between; font-size: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.save { font-size: 12px; color: var(--muted); text-align: center; }
+
+/* tab bar */
+nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--surface); border-top: 1px solid var(--line);
+  padding: 6px max(16px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+nav .tabs { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+nav button { height: 60px; border: 0; background: none; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+nav button[aria-selected="true"] { color: var(--blue); background: var(--blue-soft); }
+nav svg { width: 22px; height: 22px; }
+
+/* listen tab: sticky player under the header, script list below; the line being read is lit */
+.lp { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--hdr, 96px)); z-index: 4; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 10px; }
+.lp .lhead { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lp .lhead b { color: var(--fg); }
+.lp .now { min-height: 4.6em; }
+.lp .lab { display: block; font-size: 13.5px; color: var(--muted); letter-spacing: .02em; margin-bottom: 2px; }
+.lp .txt { display: block; font-size: 21px; font-weight: 700; line-height: 1.35; text-wrap: balance; }
+.lp .txt.en { color: var(--blue); font-size: 24px; }
+.lp .barrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.lp .t { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 3.2em; }
+.lp .t:last-child { text-align: right; }
+.lp .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.lp .bar i { display: block; height: 100%; width: 0; background: var(--blue); }
+.lp .ctrl { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.lp .ic { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; }
+.lp .ic svg { width: 20px; height: 20px; fill: currentColor; }
+.lp .ic.play { width: 60px; height: 60px; border: 0; background: var(--blue); color: var(--surface); }
+.lp .ic.play svg { width: 26px; height: 26px; }
+.lp .opts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; font-size: 13px; color: var(--muted); }
+.lp .opt { display: inline-flex; align-items: center; gap: 6px; }
+.lp .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.lp .seg button { border: 0; background: transparent; padding: 4px 10px; font-size: 13px; color: var(--muted); }
+.lp .seg button[aria-pressed="true"] { background: var(--blue-soft); color: var(--blue); font-weight: 700; }
+.lnote { font-size: 12.5px; color: var(--muted); margin: 12px 2px 0; line-height: 1.5; }
+.ltopic { font-size: 13px; font-weight: 700; color: var(--muted); margin: 18px 2px 6px; }
+.litem { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 4px 8px; padding: 12px; border-radius: 12px; border: 1px solid transparent; margin-bottom: 4px; }
+.litem.on { background: var(--surface); border-color: var(--blue); }
+.litem .num { font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.litem.on .num { color: var(--blue); }
+.litem .lb { min-width: 0; display: grid; gap: 3px; }
+.litem .ko { font: inherit; font-weight: 700; text-align: left; background: none; border: 0; padding: 0; }
+.litem .row { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 6px; align-items: baseline; font-size: 14px; }
+.litem .row b { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.litem .en { color: var(--blue); font-weight: 500; font-size: 15px; line-height: 1.45; }
+.litem .key { font-weight: 700; }
+.litem .tip { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+.litem .cur { background: var(--blue-soft); border-radius: 4px; box-shadow: 0 0 0 3px var(--blue-soft); }
+.lrecap { margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--orange-soft); display: grid; gap: 4px; }
+.lrecap b { color: var(--orange); font-size: 14px; }
+.lrecap span { color: var(--blue); }
+</style>
+
+<div class="app">
+  <header>
+    <div class="brand"><h1 id="title">카드</h1><span id="sub"></span></div>
+    <div class="filters" id="filters">
+      <select id="fDate" aria-label="수업 날짜"></select>
+      <select id="fTopic" aria-label="종류와 주제"></select>
+    </div>
+  </header>
+  <main>
+    <section class="view" id="v-cards"></section>
+    <section class="view" id="v-list" hidden></section>
+    <section class="view" id="v-review" hidden></section>
+    <section class="view" id="v-notes" hidden></section>
+    <section class="view" id="v-listen" hidden></section>
+  </main>
+</div>
+<nav aria-label="보기 전환">
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-cards" data-v="cards" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v10"/></svg>카드</button>
+    <button role="tab" id="t-list" data-v="list" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>실수 모음</button>
+    <button role="tab" id="t-review" data-v="review" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg>오늘의 복습</button>
+    <button role="tab" id="t-notes" data-v="notes" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/></svg>노트</button>
+    <button role="tab" id="t-listen" data-v="listen" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="5" height="7" rx="1.5"/><rect x="16" y="14" width="5" height="7" rx="1.5"/></svg>듣기 복습</button>
+  </div>
+</nav>
+
+<script>
+const CARDS = [{"topic": "A. 주차장에서 차 찾기", "sub": "차로 가는 중이에요", "ko": "(지금) 차로 가고 있어요.", "hint": "on my way to", "en": "I'm on my way to my car.", "bad": "I'm going to", "fix": "I'm on my way to", "why": "I'm going to는 미래 계획처럼 들림. 지금 이동 중 = on my way to", "id": "A-1", "date": "261019", "key": "261019-A-1", "kind": "mistake"}, {"topic": "A. 주차장에서 차 찾기", "sub": "어디 주차했는지 까먹었다", "ko": "차를 어디에 주차했는지 까먹었어요.", "hint": "forgot where + 주어 + 동사", "en": "I forgot where I was parked.", "bad": "my car where I was I parked", "fix": "where I was parked", "why": "간접의문문은 평서문 어순: where + 주어 + 동사", "id": "A-2", "date": "261019", "key": "261019-A-2", "kind": "mistake"}, {"topic": "A. 주차장에서 차 찾기", "sub": "차를 찾는 중", "ko": "차를 찾고 있어요.", "hint": "look for", "en": "I'm looking for my car.", "bad": "I'm finding", "fix": "I'm looking for", "why": "look for = 찾는 중(과정), find = 찾아내다(결과)", "id": "A-3", "date": "261019", "key": "261019-A-3", "kind": "mistake"}, {"topic": "B. 아파트 주차 규칙", "sub": "주차장이 꽉 차면", "ko": "지하주차장이 차로 꽉 차면,", "hint": "filled up with", "en": "When the parking garage is filled up with cars,", "bad": "filled up many cars", "fix": "filled up with cars", "why": "full of 대신 filled up, 무엇으로 찼는지는 with", "id": "B-1", "date": "261019", "key": "261019-B-1", "kind": "mistake"}, {"topic": "B. 아파트 주차 규칙", "sub": "경비 아저씨가 딱지를 붙인다", "ko": "우리 아파트 경비 아저씨가 딱지를 붙일 거예요.", "hint": "security guard at / will give me", "en": "The security guard at my apartment will give me a ticket.", "bad": "the guard give a ticket", "fix": "will give me a ticket", "why": "앞으로 생길 일은 will. 3인칭 단수 주어에 give 원형 X", "id": "B-2", "date": "261019", "key": "261019-B-2", "kind": "mistake"}, {"topic": "B. 아파트 주차 규칙", "sub": "주차선 밖에 세우면", "ko": "누가 주차선 밖에 차를 세우면,", "hint": "outside of the parking space", "en": "If someone parks their car outside of the parking space,", "bad": "out of the line", "fix": "outside of the parking space", "why": "주차 칸 = parking space (parking area는 주차장 전체), ~밖에 = outside of", "id": "B-3", "date": "261019", "key": "261019-B-3", "kind": "mistake"}, {"topic": "B. 아파트 주차 규칙", "sub": "앞유리에 딱지를 붙인다", "ko": "차 앞유리에 딱지를 붙여요.", "hint": "leave ~ on the windshield", "en": "They will leave a ticket on the windshield.", "bad": "give a ticket on", "fix": "leave a ticket on", "why": "물건을 붙여 두고 가다 = leave A on B. 앞유리 = windshield", "id": "B-4", "date": "261019", "key": "261019-B-4", "kind": "mistake"}, {"topic": "C. 낙엽과 새똥", "sub": "낙엽이 잔뜩", "ko": "차에 낙엽이 잔뜩 떨어져 있었어요.", "hint": "fallen leaves", "en": "There were a lot of fallen leaves on my car.", "bad": "many leaves were fallen", "fix": "many fallen leaves", "why": "낙엽 = fallen leaves (과거분사가 형용사 역할). ~이 있었다 = there were", "id": "C-1", "date": "261019", "key": "261019-C-1", "kind": "mistake"}, {"topic": "C. 낙엽과 새똥", "sub": "지붕이 없다", "ko": "야외 주차장에는 지붕이 없어요.", "hint": "doesn't have a roof", "en": "The outdoor parking lot doesn't have a roof.", "bad": "has not roof", "fix": "doesn't have a roof", "why": "일반동사 have의 부정은 doesn't have, roof 앞 관사 a", "id": "C-2", "date": "261019", "key": "261019-C-2", "kind": "mistake"}, {"topic": "C. 낙엽과 새똥", "sub": "새똥이 페인트를 망친다", "ko": "새똥이 차 페인트를 상하게 해요.", "hint": "damage the paint", "en": "Bird poop can damage the paint.", "bad": "rust my car paint", "fix": "damage the paint", "why": "rust는 금속이 녹스는 것, 페인트에는 damage", "id": "C-3", "date": "261019", "key": "261019-C-3", "kind": "mistake"}, {"topic": "C. 낙엽과 새똥", "sub": "새가 먹은 것 때문인 것 같다", "ko": "새가 먹은 것 때문에 그런 것 같아요.", "hint": "what the birds eat", "en": "I suppose what the birds eat causes it.", "bad": "the birds what eat", "fix": "what the birds eat", "why": "what + 주어 + 동사 = ~가 …하는 것. 전체가 주어라 causes", "id": "C-4", "date": "261019", "key": "261019-C-4", "kind": "mistake"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-1", "sub": "", "ko": "지정 주차예요, 선착순이에요?", "hint": "", "en": "Does the garage have reserved parking spaces, or is it first come, first served?", "bad": "", "fix": "", "why": "first come, first served = 선착순", "date": "261019", "key": "261019-E-1"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-2", "sub": "", "ko": "차가 견인될까 봐 걱정한 적 있어요?", "hint": "", "en": "Have you ever been worried about your car being towed?", "bad": "", "fix": "", "why": "tow = 견인하다, tow truck = 견인차", "date": "261019", "key": "261019-E-2"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-3", "sub": "", "ko": "좀 정신없죠.", "hint": "", "en": "I know it's a little distracting.", "bad": "", "fix": "", "why": "distracting = 주의를 흩뜨리는", "date": "261019", "key": "261019-E-3"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-4", "sub": "", "ko": "새 종류를 구분할 수 있어요.", "hint": "", "en": "I can tell the species apart.", "bad": "", "fix": "", "why": "tell A apart = A를 구분하다 (내가 한 말: I can separate the species)", "date": "261019", "key": "261019-E-4"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-5", "sub": "", "ko": "까치는 까마귀랑 비슷한데 조금 작아요.", "hint": "", "en": "Magpies are similar to crows, but a little smaller.", "bad": "", "fix": "", "why": "magpie = 까치, crow = 까마귀", "date": "261019", "key": "261019-E-5"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-6", "sub": "", "ko": "그 새들은 흑백이에요.", "hint": "", "en": "They're black and white.", "bad": "", "fix": "", "why": "새 여러 마리는 they (내가 한 말: that is black and white)", "date": "261019", "key": "261019-E-6"}, {"topic": "A. 기차 창밖 풍경", "sub": "안개 낀 날", "ko": "밖에 안개가 꼈어요.", "hint": "a + foggy day", "en": "It's a foggy day. / It's foggy outside.", "bad": "foggy day", "fix": "a foggy day", "why": "day 앞 관사 a, 날씨 주어는 It (10/23 a nice day와 같은 실수)", "id": "A-1", "date": "261021", "key": "261021-A-1", "kind": "mistake"}, {"topic": "A. 기차 창밖 풍경", "sub": "논이 보여요", "ko": "논이 보여요.", "hint": "rice fields", "en": "I see the rice fields.", "bad": "a field of the rice", "fix": "the rice fields", "why": "rice가 명사 앞에서 꾸밈 → rice field(논)", "id": "A-2", "date": "261021", "key": "261021-A-2", "kind": "mistake"}, {"topic": "A. 기차 창밖 풍경", "sub": "콤바인이 보여요", "ko": "들판에 콤바인 몇 대가 보여요.", "hint": "combine / harvest", "en": "I can see some combines in the fields.", "bad": "agriculturing machine", "fix": "combines", "why": "벼 수확 기계 = combine / harvester. agriculture는 명사라 -ing 불가", "id": "A-3", "date": "261021", "key": "261021-A-3", "kind": "mistake"}, {"topic": "A. 기차 창밖 풍경", "sub": "장인어른이 기르는 작물", "ko": "장인어른은 쌀, 고추, 인삼을 기르세요.", "hint": "grows A, B, and C / chili peppers", "en": "He grows rice, chili peppers, and ginseng.", "bad": "chili, Korean chili", "fix": "chili peppers", "why": "고추 = chili pepper(s). 세 개 나열은 A, B, and C", "id": "A-4", "date": "261021", "key": "261021-A-4", "kind": "mistake"}, {"topic": "B. 한국 벼농사의 역사", "sub": "그때부터 쌀이 생산됐다", "ko": "그 시대부터 쌀이 생산되기 시작했어요.", "hint": "started being produced / era", "en": "Rice started being produced in that era.", "bad": "rice products was", "fix": "rice started being produced", "why": "쌀은 생산되는 것 → 수동 be produced. rice products는 쌀 가공품", "id": "B-1", "date": "261021", "key": "261021-B-1", "kind": "mistake"}, {"topic": "B. 한국 벼농사의 역사", "sub": "물 쓰는 법을 배웠다", "ko": "농부들이 벼농사에 물을 쓰는 방법을 배웠어요.", "hint": "learned how to / for rice agriculture", "en": "They learned how to use water for rice agriculture.", "bad": "when agriculture in the rice", "fix": "for rice agriculture", "why": "목적은 for. rice가 형용사처럼 명사 앞에서 꾸밈", "id": "B-2", "date": "261021", "key": "261021-B-2", "kind": "mistake"}, {"topic": "B. 한국 벼농사의 역사", "sub": "그 전엔 마른 밭에서 길렀다", "ko": "그 전에는 농부들이 마른 땅에서 벼를 길렀어요.", "hint": "grew / in dry fields", "en": "Before that time, farmers grew rice in dry fields.", "bad": "grows", "fix": "grew", "why": "grow-grew-grown. 지난 역사 이야기는 과거형", "id": "B-3", "date": "261021", "key": "261021-B-3", "kind": "mistake"}, {"topic": "B. 한국 벼농사의 역사", "sub": "벼를 기르기 위해", "ko": "벼를 기르는 데 물을 쓰는 법을 배우기 전에요.", "hint": "to grow rice", "en": "...before they learned how to use water to grow rice.", "bad": "when grow rice", "fix": "to grow rice", "why": "목적(~하기 위해)은 to + 동사원형", "id": "B-4", "date": "261021", "key": "261021-B-4", "kind": "mistake"}, {"topic": "C. 인삼차와 해외 출장", "sub": "인삼으로 차를 만든다", "ko": "삶은 인삼으로 차를 만들 수 있어요.", "hint": "make tea with", "en": "You can make tea with boiled ginseng.", "bad": "Ginseng is make", "fix": "You can make tea with", "why": "주어는 사람, 재료는 with. be동사와 일반동사를 같이 쓰지 않음", "id": "C-1", "date": "261021", "key": "261021-C-1", "kind": "mistake"}, {"topic": "C. 인삼차와 해외 출장", "sub": "면역력에 좋다", "ko": "면역력에 도움이 돼요.", "hint": "helpful for your immune system", "en": "It's helpful for your immune system.", "bad": "feel immune system grow", "fix": "helpful for your immune system", "why": "면역력에 좋다 = be good / helpful for your immune system", "id": "C-2", "date": "261021", "key": "261021-C-2", "kind": "mistake"}, {"topic": "C. 인삼차와 해외 출장", "sub": "12월에 영국 출장", "ko": "12월에 영국에 가요.", "hint": "I'm going to / in December", "en": "I'm going to Britain in December.", "bad": "when December", "fix": "in December", "why": "달 앞은 in. 정해진 일정은 be going to / 현재진행", "id": "C-3", "date": "261021", "key": "261021-C-3", "kind": "mistake"}, {"topic": "C. 인삼차와 해외 출장", "sub": "독일에 가 본 적 있다", "ko": "독일에 가 본 적 있어요.", "hint": "have been to", "en": "I have been to Germany.", "bad": "gone to Germany", "fix": "have been to Germany", "why": "경험은 have been to. have gone to는 '가서 아직 거기 있다'", "id": "C-4", "date": "261021", "key": "261021-C-4", "kind": "mistake"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-1", "sub": "", "ko": "서울 출장 가는 길이에요?", "hint": "", "en": "Are you on the way to Seoul for a business trip?", "bad": "", "fix": "", "why": "on the way to ~ = ~에 가는 길", "date": "261021", "key": "261021-E-1"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-2", "sub": "", "ko": "뒤에서 기차 소리가 들려요.", "hint": "", "en": "I can hear the sound of the train in the background.", "bad": "", "fix": "", "why": "in the background = 뒤에서, 배경에", "date": "261021", "key": "261021-E-2"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-3", "sub": "", "ko": "들어본 것 같아요.", "hint": "", "en": "That sounds familiar.", "bad": "", "fix": "", "why": "familiar = 익숙한", "date": "261021", "key": "261021-E-3"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-4", "sub": "", "ko": "무슨 뜻인지 잘 모르겠어요.", "hint": "", "en": "I'm not quite sure what you mean by that.", "bad": "", "fix": "", "why": "", "date": "261021", "key": "261021-E-4"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-5", "sub": "", "ko": "영국 가는 거 기대돼요.", "hint": "", "en": "I'm looking forward to going to Britain.", "bad": "", "fix": "", "why": "look forward to + 명사/-ing = 기대하다 (look for = 찾다와 구분)", "date": "261021", "key": "261021-E-5"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-6", "sub": "", "ko": "출장이 좀 걱정돼요.", "hint": "", "en": "I'm a little worried about the trip.", "bad": "", "fix": "", "why": "내가 한 말: I have some worry about Britain", "date": "261021", "key": "261021-E-6"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-7", "sub": "", "ko": "기념품 살 때 영어를 쓰고 싶어요.", "hint": "", "en": "When I buy souvenirs, I want to use English.", "bad": "", "fix": "", "why": "souvenir는 셀 수 있는 명사 → souvenirs", "date": "261021", "key": "261021-E-7"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-8", "sub": "", "ko": "그럭저럭 지낼 만큼은 영어를 알아요.", "hint": "", "en": "I know enough English to get by.", "bad": "", "fix": "", "why": "get by = 그럭저럭 해내다", "date": "261021", "key": "261021-E-8"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-9", "sub": "", "ko": "얘기 즐거웠어요.", "hint": "", "en": "It was good talking with you.", "bad": "", "fix": "", "why": "", "date": "261021", "key": "261021-E-9"}, {"topic": "A. 출근길 날씨와 점심 산책", "sub": "날씨 좋은 날 말하기", "ko": "오늘 날씨가 정말 좋아요.", "hint": "a + nice day", "en": "It's a very nice day.", "bad": "very nice day", "fix": "a very nice day", "why": "day는 셀 수 있는 명사 → 단수일 때 관사 a 필요", "id": "A-1", "date": "261023", "key": "261023-A-1", "kind": "mistake"}, {"topic": "A. 출근길 날씨와 점심 산책", "sub": "밖에 나가기 좋은 날", "ko": "밖에 나가기 좋은 날이에요.", "hint": "good day + to 동사원형", "en": "It's a good day to go outside. (= for going outside)", "bad": "to going", "fix": "to go", "why": "to부정사: to + 동사원형. -ing를 쓰려면 for going", "id": "A-2", "date": "261023", "key": "261023-A-2", "kind": "mistake"}, {"topic": "A. 출근길 날씨와 점심 산책", "sub": "점심 먹고 산책하기", "ko": "점심 먹고 나서 자주 산책하러 나가요.", "hint": "go out + for a walk", "en": "I often go out for a walk after lunch.", "bad": "go to for a walk", "fix": "go out for a walk", "why": "go for a walk / go out에는 to를 쓰지 않음", "id": "A-3", "date": "261023", "key": "261023-A-3", "kind": "mistake"}, {"topic": "A. 출근길 날씨와 점심 산책", "sub": "개 산책시키는 사람들", "ko": "많은 사람들이 밖에 나갈 때 개를 산책시켜요.", "hint": "take + 개 + for a walk", "en": "Many people take their dog for a walk when they go outside.", "bad": "take their dog", "fix": "take their dog for a walk", "why": "take A for a walk = A를 산책시키다 (= walk their dog)", "id": "A-4", "date": "261023", "key": "261023-A-4", "kind": "mistake"}, {"topic": "B. 반려동물을 키운 경험", "sub": "반려동물을 키워 본 적 있다", "ko": "반려동물을 키워 본 적이 있어요.", "hint": "have had + pets", "en": "I have had pets before. / I have owned a pet before.", "bad": "I have cared", "fix": "I have had", "why": "(동물을) 키우다 = have / own. care는 take care of 형태로 사용", "id": "B-1", "date": "261023", "key": "261023-B-1", "kind": "mistake"}, {"topic": "B. 반려동물을 키운 경험", "sub": "고슴도치와 흰쥐", "ko": "고슴도치들이랑 흰쥐 한 마리를 키웠어요.", "hint": "hedgehogs + a white mouse", "en": "I've had hedgehogs and a white mouse.", "bad": "and white mouse", "fix": "and a white mouse", "why": "단수 명사 앞 관사 a. 복수는 mice(불규칙)", "id": "B-2", "date": "261023", "key": "261023-B-2", "kind": "mistake"}, {"topic": "B. 반려동물을 키운 경험", "sub": "20대에 친구에게 반려동물을 받았다", "ko": "20대 때 친구에게서 반려동물을 받았어요.", "hint": "in my 20s / was given ~ by", "en": "When I was in my 20s, I was given pets by my friend.", "bad": "I gave", "fix": "I was given", "why": "받은 것은 수동태 be given ~ by. I gave는 '내가 줬다'. 나이대는 in my 20s", "id": "B-3", "date": "261023", "key": "261023-B-3", "kind": "mistake"}, {"topic": "B. 반려동물을 키운 경험", "sub": "키우기 쉽지 않았다", "ko": "저한테는 반려동물을 돌보는 게 쉽지 않았어요.", "hint": "It was not easy + to take care of", "en": "It was not easy for me to take care of pets.", "bad": "to caring", "fix": "to take care of", "why": "to 뒤는 동사원형. 돌보다 = take care of. 지난 일은 It was", "id": "B-4", "date": "261023", "key": "261023-B-4", "kind": "mistake"}, {"topic": "C. 고슴도치 키우기 에피소드", "sub": "친구는 잘 돌봤는데 나는 못 했다", "ko": "친구는 반려동물을 아주 잘 돌봤는데, 저는 그러지 못했어요.", "hint": "took very good care of / but I couldn't", "en": "My friend took very good care of his pets, but I couldn't.", "bad": "take care of very well", "fix": "took very good care of", "why": "강조는 take good care of (care가 명사라 good). 과거 took", "id": "C-1", "date": "261023", "key": "261023-C-1", "kind": "mistake"}, {"topic": "C. 고슴도치 키우기 에피소드", "sub": "먹이 줄 때 물렸다", "ko": "먹이를 줄 때 고슴도치가 저를 물기도 했어요.", "hint": "bit / was feeding them", "en": "The hedgehogs (even) bit me when I was feeding them.", "bad": "bites", "fix": "bit", "why": "bite-bit-bitten. 과거 이야기 + 과거진행 when I was feeding", "id": "C-2", "date": "261023", "key": "261023-C-2", "kind": "mistake"}, {"topic": "C. 고슴도치 키우기 에피소드", "sub": "고슴도치는 채소를 안 먹는다", "ko": "고슴도치는 채소를 안 먹어요. 곤충만 먹고, 이빨이 날카로워요.", "hint": "무관사 복수 Hedgehogs / sharp", "en": "Hedgehogs don't eat vegetables. They only eat insects. Hedgehogs have sharp teeth.", "bad": "Hedgehog don't", "fix": "Hedgehogs don't", "why": "종 전체 이야기는 관사 없이 복수형. 단수 주어엔 doesn't", "id": "C-3", "date": "261023", "key": "261023-C-3", "kind": "mistake"}, {"topic": "C. 고슴도치 키우기 에피소드", "sub": "번식에 성공했다", "ko": "둘이 짝짓기해서 새끼를 낳게 하는 데 성공했어요. 한 마리는 죽었어요.", "hint": "breed-bred / successfully / was killed", "en": "I successfully bred them. / I was able to breed them. / One baby was killed.", "bad": "pregnant-ed", "fix": "bred", "why": "pregnant는 형용사(동사 X). 번식시키다 breed-bred-bred", "id": "C-4", "date": "261023", "key": "261023-C-4", "kind": "mistake"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-1", "sub": "", "ko": "출근하는 중이에요.", "hint": "", "en": "I'm on my way to work.", "bad": "", "fix": "", "why": "내가 맞게 써서 칭찬받은 표현", "date": "261023", "key": "261023-E-1"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-2", "sub": "", "ko": "이런 날 밖에서 하기 제일 좋아하는 건 뭐예요?", "hint": "", "en": "What's your favorite thing to do outside on a day like this?", "bad": "", "fix": "", "why": "", "date": "261023", "key": "261023-E-2"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-3", "sub": "", "ko": "개 산책시키는 사람들 자주 봐요?", "hint": "", "en": "Do you often see people out walking their dog?", "bad": "", "fix": "", "why": "walk + 개 = 산책시키다", "date": "261023", "key": "261023-E-3"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-4", "sub": "", "ko": "아팠어요? – 엄청 아팠어요.", "hint": "", "en": "Did it hurt? – It hurt a lot.", "bad": "", "fix": "", "why": "hurt-hurt-hurt", "date": "261023", "key": "261023-E-4"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-5", "sub": "", "ko": "설치류들이 많이 그래요.", "hint": "", "en": "Lots of rodents do that.", "bad": "", "fix": "", "why": "rodent = 설치류", "date": "261023", "key": "261023-E-5"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-6", "sub": "", "ko": "적어 둘게요.", "hint": "", "en": "I'll make a note of it.", "bad": "", "fix": "", "why": "", "date": "261023", "key": "261023-E-6"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-7", "sub": "", "ko": "그 문장 적어 주실 수 있어요?", "hint": "", "en": "Could you write that sentence down for me?", "bad": "", "fix": "", "why": "내가 한 말: Can you memo this sentence?", "date": "261023", "key": "261023-E-7"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-8", "sub": "", "ko": "시간 다 됐어요.", "hint": "", "en": "We're out of time.", "bad": "", "fix": "", "why": "", "date": "261023", "key": "261023-E-8"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-9", "sub": "", "ko": "다음 수업이 곧 시작해요.", "hint": "", "en": "My next class is just about to start.", "bad": "", "fix": "", "why": "be about to = 막 ~하려 하다", "date": "261023", "key": "261023-E-9"}, {"topic": "A. 연수원과 AI 에이전트 대회", "sub": "월요일부터 연수원에 있어요", "ko": "월요일부터 연수원에 와 있어요.", "hint": "have been ~ since", "en": "I've been at the training center since Monday.", "bad": "I'm in ~ since Monday", "fix": "I've been at ~ since Monday", "why": "과거부터 지금까지 계속 = 현재완료. since + 시작 시점", "id": "A-1", "date": "261104", "key": "261104-A-1", "kind": "mistake"}, {"topic": "A. 연수원과 AI 에이전트 대회", "sub": "우리 팀은 네 명이었어요", "ko": "우리 팀은 네 명이었어요.", "hint": "a team of four", "en": "We had a team of four.", "bad": "our team members are four", "fix": "We had a team of four", "why": "인원수는 a team of four / four of us", "id": "A-2", "date": "261104", "key": "261104-A-2", "kind": "mistake"}, {"topic": "A. 연수원과 AI 에이전트 대회", "sub": "두 달 동안 만들어 왔어요", "ko": "두 달 동안 AI 에이전트를 만들어 왔어요.", "hint": "have been making", "en": "We've been making an AI agent for two months.", "bad": "We have made", "fix": "We've been making", "why": "계속 해 온 일은 현재완료진행 have been -ing. for + 기간", "id": "A-3", "date": "261104", "key": "261104-A-3", "kind": "mistake"}, {"topic": "A. 연수원과 AI 에이전트 대회", "sub": "많은 노력을 쏟았어요", "ko": "지난 두 달 동안 우리 팀은 정말 열심히 했어요.", "hint": "put in a lot of effort", "en": "Our team put in a lot of effort for the past two months.", "bad": "Our team effort was very hard", "fix": "Our team put in a lot of effort", "why": "노력을 쏟다 = put in effort", "id": "A-4", "date": "261104", "key": "261104-A-4", "kind": "mistake"}, {"topic": "B. 결과 발표와 상금", "sub": "어젯밤에 우승팀을 발표했어요", "ko": "어젯밤에 우승팀이 누군지 발표했어요.", "hint": "revealed / announced", "en": "Last night they revealed who the winner is.", "bad": "opened. Winner is.", "fix": "revealed who the winner is", "why": "결과를 공개하다 = reveal / announce (open X). who + 주어 + 동사 어순", "id": "B-1", "date": "261104", "key": "261104-B-1", "kind": "mistake"}, {"topic": "B. 결과 발표와 상금", "sub": "우리 팀은 졌어요", "ko": "우리 팀은 졌어요.", "hint": "lost (lose의 과거)", "en": "Our team lost.", "bad": "our team was lost", "fix": "our team lost", "why": "지다 = lose-lost-lost. was lost는 '길을 잃었다'", "id": "B-2", "date": "261104", "key": "261104-B-2", "kind": "mistake"}, {"topic": "B. 결과 발표와 상금", "sub": "상금이 있었어요", "ko": "현금 상금이 있었어요.", "hint": "prize (상)", "en": "There was a cash prize.", "bad": "the price is cash", "fix": "a cash prize", "why": "prize(상, z 소리) ≠ price(가격, s 소리)", "id": "B-3", "date": "261104", "key": "261104-B-3", "kind": "mistake"}, {"topic": "B. 결과 발표와 상금", "sub": "상금은 5천만 원", "ko": "상금이 5천만 원 정도였어요.", "hint": "fifty million", "en": "There was a cash prize of about fifty million won.", "bad": "fifty hundred thousand", "fix": "fifty million", "why": "영어는 세 자리씩 끊어 읽음. 5000만 = fifty million, 1억 = a hundred million", "id": "B-4", "date": "261104", "key": "261104-B-4", "kind": "mistake"}, {"topic": "C. AI와 일", "sub": "큰 상금이 경쟁을 부추길 거예요", "ko": "큰 상금이 직원들을 열심히 경쟁하게 만들 거예요.", "hint": "encourage + 사람 + to 동사", "en": "The huge prize will encourage the employees to compete hard.", "bad": "makes employee encourage", "fix": "will encourage the employees to", "why": "encourage A to do = A가 ~하도록 북돋우다. make와 encourage 중 하나만", "id": "C-1", "date": "261104", "key": "261104-C-1", "kind": "mistake"}, {"topic": "C. AI와 일", "sub": "AI 다루는 능력이 늘었어요", "ko": "우리가 AI를 다루는 능력이 늘었어요.", "hint": "ability to handle AI", "en": "Our ability to handle AI has increased.", "bad": "handle the AI", "fix": "handle AI", "why": "분야로서의 AI는 셀 수 없는 명사라 the 없이. 늘었다 = has increased (was increased X)", "id": "C-2", "date": "261104", "key": "261104-C-2", "kind": "mistake"}, {"topic": "C. AI와 일", "sub": "AI한테 일을 시킬 수 있어요", "ko": "이제 AI한테 제 일을 시킬 수 있어요.", "hint": "order + 대상 + to do", "en": "Now I can order an AI to do my work.", "bad": "order my work to AI", "fix": "order an AI to do my work", "why": "시키다 = order/ask + 대상 + to + 동사", "id": "C-3", "date": "261104", "key": "261104-C-3", "kind": "mistake"}, {"topic": "C. AI와 일", "sub": "일자리를 잃을까 걱정해요", "ko": "많은 직원들이 일자리를 잃을까 봐 걱정해요.", "hint": "worry about -ing", "en": "Many employees worry about losing their job.", "bad": "worry about lose", "fix": "worry about losing", "why": "전치사 about 뒤 동사는 -ing", "id": "C-4", "date": "261104", "key": "261104-C-4", "kind": "mistake"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-1", "sub": "", "ko": "잘 못 알아들었어요. 다시 말해 줄래요?", "hint": "", "en": "I'm sorry, I didn't quite understand that. Say again?", "bad": "", "fix": "", "why": "", "date": "261104", "key": "261104-E-1"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-2", "sub": "", "ko": "숫자만 말해 주세요. 찾아볼게요.", "hint": "", "en": "Just tell me the number. I'll look it up.", "bad": "", "fix": "", "why": "look it up = 찾아보다", "date": "261104", "key": "261104-E-2"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-3", "sub": "", "ko": "그건 너무 큰돈이에요.", "hint": "", "en": "That's way too much money.", "bad": "", "fix": "", "why": "way too ~ = 너무 ~한", "date": "261104", "key": "261104-E-3"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-4", "sub": "", "ko": "그 정도면 맞는 것 같아요.", "hint": "", "en": "That sounds about right.", "bad": "", "fix": "", "why": "", "date": "261104", "key": "261104-E-4"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-5", "sub": "", "ko": "그 정도면 괜찮네요.", "hint": "", "en": "That's reasonable.", "bad": "", "fix": "", "why": "", "date": "261104", "key": "261104-E-5"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-6", "sub": "", "ko": "많이 실망했어요.", "hint": "", "en": "We were really disappointed.", "bad": "", "fix": "", "why": "내가 한 말: we are very depressed (depressed는 우울증처럼 강함)", "date": "261104", "key": "261104-E-6"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-7", "sub": "", "ko": "저녁 먹고 맥주 마셨어요.", "hint": "", "en": "We had dinner and drank beer.", "bad": "", "fix": "", "why": "drink-drank-drunk (내가 한 말: We ate dinner and drunk)", "date": "261104", "key": "261104-E-7"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-8", "sub": "", "ko": "연봉의 반 정도예요.", "hint": "", "en": "It's about half a year's salary.", "bad": "", "fix": "", "why": "내가 한 말: it is a half of the year range", "date": "261104", "key": "261104-E-8"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-9", "sub": "", "ko": "더 빨리 일하길 기대하겠네요.", "hint": "", "en": "They'll expect you to work faster.", "bad": "", "fix": "", "why": "expect + 사람 + to do", "date": "261104", "key": "261104-E-9"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-10", "sub": "", "ko": "우승 못 해서 아쉬워요.", "hint": "", "en": "Sorry you didn't win.", "bad": "", "fix": "", "why": "", "date": "261104", "key": "261104-E-10"}, {"topic": "A. 출근길 골목", "sub": "골목길로 들어가는 중이에요", "ko": "지금 좁은 골목길로 들어가고 있어요.", "hint": "entering / side street", "en": "I'm now entering a small, narrow side street.", "bad": "I enter the narrow way", "fix": "I'm entering a side street", "why": "지금 하는 동작은 현재진행. 좁은 길 = alley / side street (way는 방법·방향)", "id": "A-1", "date": "261106", "key": "261106-A-1", "kind": "mistake"}, {"topic": "A. 출근길 골목", "sub": "큰길 옆을 걸었어요", "ko": "아까는 큰길 옆을 걷고 있었어요.", "hint": "along the main road", "en": "I was walking along the main road.", "bad": "beside of the big street", "fix": "along the main road", "why": "beside 뒤에 of 없음, 길을 따라 = along, 큰길 = main road", "id": "A-2", "date": "261106", "key": "261106-A-2", "kind": "mistake"}, {"topic": "A. 출근길 골목", "sub": "아파트 말고 주택", "ko": "작은 주택들 사이에 있는 길이에요. 아파트 아니고요.", "hint": "houses, not apartments", "en": "It's between small houses, not apartment buildings.", "bad": "small mansion", "fix": "small houses", "why": "영어 mansion은 대저택. 한국 맨션·빌라 = low-rise apartment building", "id": "A-3", "date": "261106", "key": "261106-A-3", "kind": "mistake"}, {"topic": "B. 동료와 한잔, 그리고 내 성격", "sub": "동료랑 한잔했어요", "ko": "어젯밤에 동료랑 술 마셨어요.", "hint": "had drinks with", "en": "I had drinks with my co-worker.", "bad": "I drank with", "fix": "I had drinks with", "why": "술자리는 had drinks / went for drinks. drank만 쓰면 과음처럼 들릴 수 있음", "id": "B-1", "date": "261106", "key": "261106-B-1", "kind": "mistake"}, {"topic": "B. 동료와 한잔, 그리고 내 성격", "sub": "삼겹살은 한국에서 유명해요", "ko": "이런 돼지고기는 한국에서 아주 유명해요.", "hint": "well known in Korea / pork belly", "en": "This style of pork is very well known in Korea.", "bad": "the Korean famous pork", "fix": "very well known in Korea", "why": "한국에서 유명한 = well known in Korea. 삼겹살 = pork belly", "id": "B-2", "date": "261106", "key": "261106-B-2", "kind": "mistake"}, {"topic": "B. 동료와 한잔, 그리고 내 성격", "sub": "석 달에 한 번쯤", "ko": "석 달에 한 번쯤이에요.", "hint": "once every three months", "en": "About once every three months.", "bad": "once per three months", "fix": "once every three months", "why": "~마다 한 번 = once every + 기간", "id": "B-3", "date": "261106", "key": "261106-B-3", "kind": "mistake"}, {"topic": "B. 동료와 한잔, 그리고 내 성격", "sub": "저는 내성적이에요", "ko": "제 성격은 혼자 생각을 많이 하는 편이에요.", "hint": "introspective / introverted", "en": "I think my character is introspective.", "bad": "I am an introspector", "fix": "I'm introspective", "why": "introspective = 자기 성찰적인, introverted = 내향적인. introspector라는 단어는 없음", "id": "B-4", "date": "261106", "key": "261106-B-4", "kind": "mistake"}, {"topic": "C. 대학 친구 방문과 떡볶이", "sub": "오늘 대학 친구가 와요", "ko": "오늘 대학 친구가 놀러 와요.", "hint": "a college friend / is coming", "en": "Today a college friend is coming to visit.", "bad": "a colleague friend", "fix": "a college friend", "why": "college(대학) ≠ colleague(동료). 정해진 가까운 일정은 is coming", "id": "C-1", "date": "261106", "key": "261106-C-1", "kind": "mistake"}, {"topic": "C. 대학 친구 방문과 떡볶이", "sub": "제가 살 거예요", "ko": "제가 밥 살 거예요.", "hint": "pay for the meal", "en": "I'm going to pay for the meal. / I'll pick up the check.", "bad": "pay for him with a meal", "fix": "pay for the meal", "why": "계산하다 = pay for + 대상. 한턱내다 = pick up the check", "id": "C-2", "date": "261106", "key": "261106-C-2", "kind": "mistake"}, {"topic": "C. 대학 친구 방문과 떡볶이", "sub": "발 냄새가 나요", "ko": "치즈는 발 냄새 같은 게 나는데, 그래도 좋아요.", "hint": "smells like + 명사", "en": "It smells like feet, but I like it.", "bad": "It smells feet", "fix": "It smells like feet", "why": "smell like + 명사 / smell + 형용사", "id": "C-3", "date": "261106", "key": "261106-C-3", "kind": "mistake"}, {"topic": "C. 대학 친구 방문과 떡볶이", "sub": "저는 유제품 먹을 수 있어요", "ko": "저는 우유, 치즈 같은 유제품 먹어도 괜찮아요.", "hint": "dairy", "en": "I can eat dairy.", "bad": "I can eat milk", "fix": "I can eat dairy", "why": "dairy = 유제품 (daily 매일의와 발음 구분)", "id": "C-4", "date": "261106", "key": "261106-C-4", "kind": "mistake"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-1", "sub": "", "ko": "다시 안 들리면 말해 주세요.", "hint": "", "en": "Let me know if you can't hear me again.", "bad": "", "fix": "", "why": "", "date": "261106", "key": "261106-E-1"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-2", "sub": "", "ko": "뒤에 차 소리가 많이 나네요.", "hint": "", "en": "I guess there's a lot of traffic noise in the background.", "bad": "", "fix": "", "why": "traffic noise = 차 소리", "date": "261106", "key": "261106-E-2"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-3", "sub": "", "ko": "여기가 훨씬 조용하네요.", "hint": "", "en": "It's much more peaceful here.", "bad": "", "fix": "", "why": "", "date": "261106", "key": "261106-E-3"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-4", "sub": "", "ko": "그렇게 자주는 아니네요.", "hint": "", "en": "That's not very often at all.", "bad": "", "fix": "", "why": "not ~ at all = 전혀 ~ 아닌", "date": "261106", "key": "261106-E-4"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-5", "sub": "", "ko": "회사에서 혼자 지내는 편이에요.", "hint": "", "en": "I keep to myself at work.", "bad": "", "fix": "", "why": "keep to oneself = 남들과 어울리지 않고 혼자 지내다 (내가 한 말: I am isolated)", "date": "261106", "key": "261106-E-5"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-6", "sub": "", "ko": "혼자 생각을 많이 해요.", "hint": "", "en": "I spend a lot of time thinking about things by myself.", "bad": "", "fix": "", "why": "spend time -ing (내가 한 말: I spent many times thinking about something alone)", "date": "261106", "key": "261106-E-6"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-7", "sub": "", "ko": "마음 써 주시네요.", "hint": "", "en": "That's nice of you.", "bad": "", "fix": "", "why": "", "date": "261106", "key": "261106-E-7"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-8", "sub": "", "ko": "젤리 같은 식감이에요.", "hint": "", "en": "It's kind of jelly-like.", "bad": "", "fix": "", "why": "어려운 말: gelatinous", "date": "261106", "key": "261106-E-8"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-9", "sub": "", "ko": "커피는 그렇게만 마셔요.", "hint": "", "en": "That's the only way I drink my coffee.", "bad": "", "fix": "", "why": "", "date": "261106", "key": "261106-E-9"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-10", "sub": "", "ko": "안 그러면 너무 써요.", "hint": "", "en": "It's too bitter otherwise.", "bad": "", "fix": "", "why": "otherwise = 그렇지 않으면", "date": "261106", "key": "261106-E-10"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-11", "sub": "", "ko": "설탕은 안 넣어요.", "hint": "", "en": "I don't put sugar in it.", "bad": "", "fix": "", "why": "", "date": "261106", "key": "261106-E-11"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-12", "sub": "", "ko": "떡볶이는 매운 떡 요리예요.", "hint": "", "en": "Tteokbokki is spicy rice cakes. It's a popular Korean street food.", "bad": "", "fix": "", "why": "음식 이름 뒤에 짧은 설명을 붙이면 잘 통함 (Hunter가 처음에 불고기로 알아들음)", "date": "261106", "key": "261106-E-12"}, {"topic": "A. 샴푸와 건조한 계절", "sub": "도브라는 샴푸를 써요", "ko": "도브라는 샴푸를 써요.", "hint": "called ~", "en": "I use a shampoo called Dove.", "bad": "Dove shampoo. Famous brand.", "fix": "a shampoo called Dove", "why": "'~라는 이름의' = called ~", "id": "A-1", "date": "261111", "key": "261111-A-1", "kind": "mistake"}, {"topic": "A. 샴푸와 건조한 계절", "sub": "머리가 건조해지는 걸 막아줘요", "ko": "그 샴푸는 머리가 건조해지는 걸 막아줘요.", "hint": "protect A from -ing", "en": "That shampoo protects my hair from drying out.", "bad": "from dry out", "fix": "from drying out", "why": "from 뒤 동사는 -ing. dry out = 바싹 마르다. 촉촉하게 해준다 = keeps my hair moist", "id": "A-2", "date": "261111", "key": "261111-A-2", "kind": "mistake"}, {"topic": "A. 샴푸와 건조한 계절", "sub": "두 가지 이유 다요", "ko": "둘 다 때문이에요.", "hint": "both of those reasons", "en": "For both of those reasons.", "bad": "both of the way", "fix": "for both of those reasons", "why": "이유는 reason (way는 방법·길), ~때문에 = for ~ reasons", "id": "A-3", "date": "261111", "key": "261111-A-3", "kind": "mistake"}, {"topic": "B. 새 운동화와 러닝 계획", "sub": "운동화를 새로 샀어요", "ko": "운동할 때 신을 새 운동화를 샀어요.", "hint": "some new exercise shoes", "en": "I bought some new exercise shoes.", "bad": "a new shoes", "fix": "some new exercise shoes", "why": "신발은 복수 shoes라 a 불가 (some / a pair of). 명사가 명사를 꾸밈: exercise shoes", "id": "B-1", "date": "261111", "key": "261111-B-1", "kind": "mistake"}, {"topic": "B. 새 운동화와 러닝 계획", "sub": "일주일에 세 번 뛸 계획이에요", "ko": "일주일에 세 번 달리기를 할 계획이에요.", "hint": "plan to go running / three times a week", "en": "I plan to go running three times a week.", "bad": "for three times a week", "fix": "three times a week", "why": "일주일에 ~번 = ~ times a week (for X). plan to + 동사원형", "id": "B-2", "date": "261111", "key": "261111-B-2", "kind": "mistake"}, {"topic": "B. 새 운동화와 러닝 계획", "sub": "살 빼려고요", "ko": "살 빼려고요. 뱃살을 빼려고 해요.", "hint": "to lose weight", "en": "To lose weight. / I'm trying to lose my belly fat.", "bad": "for lose my belly fat", "fix": "to lose my belly fat", "why": "목적(~하려고)은 to + 동사원형, for 뒤엔 명사 (for my health)", "id": "B-3", "date": "261111", "key": "261111-B-3", "kind": "mistake"}, {"topic": "B. 새 운동화와 러닝 계획", "sub": "동기부여가 돼요", "ko": "새 신발이 동기부여가 돼요.", "hint": "gives me motivation", "en": "It gives me motivation.", "bad": "It is motivate for me", "fix": "It gives me motivation", "why": "motivate는 동사, motivation은 명사 → give + 사람 + motivation", "id": "B-4", "date": "261111", "key": "261111-B-4", "kind": "mistake"}, {"topic": "C. 유튜브로 배운 달리기 자세", "sub": "축구 하는 법을 배우고 싶어요", "ko": "축구 하는 법을 배우고 싶어요.", "hint": "how to play soccer", "en": "I want to learn how to play soccer.", "bad": "how to soccer", "fix": "how to play soccer", "why": "how to 뒤에는 동사, 운동 종목은 play + 종목", "id": "C-1", "date": "261111", "key": "261111-C-1", "kind": "mistake"}, {"topic": "C. 유튜브로 배운 달리기 자세", "sub": "팔 움직이는 법을 찾아봤어요", "ko": "달릴 때 팔 움직이는 법을 유튜브에서 찾아봤어요.", "hint": "how to move my arms", "en": "I looked up YouTube videos on how to move my arms when I run.", "bad": "how to learn movement", "fix": "how to move my arms", "why": "how to 뒤에 그 동작을 바로 (learn 불필요). 찾아보다 = look up", "id": "C-2", "date": "261111", "key": "261111-C-2", "kind": "mistake"}, {"topic": "C. 유튜브로 배운 달리기 자세", "sub": "무릎에 충격이 가요", "ko": "달릴 때 땅에 부딪히면서 무릎에 충격이 가요.", "hint": "shock / from hitting the ground", "en": "When you run, there's a shock to your knees from hitting the ground.", "bad": "gets shocked by the ground", "fix": "a shock to your knees from hitting the ground", "why": "get shocked는 '깜짝 놀라다', 물리적 충격은 a shock / impact", "id": "C-3", "date": "261111", "key": "261111-C-3", "kind": "mistake"}, {"topic": "C. 유튜브로 배운 달리기 자세", "sub": "앞발로 착지해야 해요", "ko": "달릴 때는 뒤꿈치 말고 앞발로 디뎌야 한대요.", "hint": "supposed to / heel", "en": "You're supposed to use the front of your foot, not your heel.", "bad": "It is supposed to", "fix": "You're supposed to", "why": "be supposed to의 주어는 사람. 뒤꿈치 = heel", "id": "C-4", "date": "261111", "key": "261111-C-4", "kind": "mistake"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-1", "sub": "", "ko": "머리 뭐로 감아요?", "hint": "", "en": "What do you wash your hair with?", "bad": "", "fix": "", "why": "", "date": "261111", "key": "261111-E-1"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-2", "sub": "", "ko": "머리가 촉촉해져요.", "hint": "", "en": "It keeps my hair moist.", "bad": "", "fix": "", "why": "moist = 촉촉한 (watery X). = It moisturizes my hair.", "date": "261111", "key": "261111-E-2"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-3", "sub": "", "ko": "도브는 가장 잘 알려진 비누 브랜드 중 하나예요.", "hint": "", "en": "Dove is one of the best-known soap brands.", "bad": "", "fix": "", "why": "", "date": "261111", "key": "261111-E-3"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-4", "sub": "", "ko": "오늘 몸무게를 재 봤어요.", "hint": "", "en": "I just weighed myself today.", "bad": "", "fix": "", "why": "weigh oneself = 몸무게를 재다", "date": "261111", "key": "261111-E-4"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-5", "sub": "", "ko": "킬로그램으로 하면 얼마예요?", "hint": "", "en": "Sorry, how much is that in kilograms?", "bad": "", "fix": "", "why": "파운드로 말할 때 되묻기", "date": "261111", "key": "261111-E-5"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-6", "sub": "", "ko": "동기부여가 늘 어려운 부분이에요.", "hint": "", "en": "Motivation is always the challenging part for me.", "bad": "", "fix": "", "why": "", "date": "261111", "key": "261111-E-6"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-7", "sub": "", "ko": "운동에 대해 찾아본 적 있어요?", "hint": "", "en": "Have you done any research on exercising?", "bad": "", "fix": "", "why": "", "date": "261111", "key": "261111-E-7"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-8", "sub": "", "ko": "오늘은 시간이 다 돼 가네요.", "hint": "", "en": "I think we're running out of time for today.", "bad": "", "fix": "", "why": "run out of = 다 떨어지다", "date": "261111", "key": "261111-E-8"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-9", "sub": "", "ko": "운동 잘 하세요.", "hint": "", "en": "Good luck with your exercise.", "bad": "", "fix": "", "why": "", "date": "261111", "key": "261111-E-9"}, {"topic": "A. 13일의 금요일", "sub": "13일의 금요일", "ko": "오늘 13일의 금요일이에요.", "hint": "Friday the 13th", "en": "It's Friday the 13th.", "bad": "Friday of 13th", "fix": "Friday the 13th", "why": "요일 + the + 서수 (of X)", "id": "A-1", "date": "261113", "key": "261113-A-1", "kind": "mistake"}, {"topic": "A. 13일의 금요일", "sub": "운이 나쁜 날", "ko": "많은 사람들이 이 날을 불길한 날이라고 생각해요.", "hint": "unlucky", "en": "Many people think this day is unlucky.", "bad": "unfortunately", "fix": "unlucky", "why": "unlucky = 운이 나쁜(형용사), unfortunately = 불행하게도(부사)", "id": "A-2", "date": "261113", "key": "261113-A-2", "kind": "mistake"}, {"topic": "A. 13일의 금요일", "sub": "카이사르 암살에서 유래했어요", "ko": "카이사르 암살에서 유래했대요.", "hint": "the assassination of", "en": "It came from the assassination of Caesar.", "bad": "the assassinated Caesar", "fix": "the assassination of Caesar", "why": "사건은 명사로: the assassination of ~ (assassinated는 '암살된')", "id": "A-3", "date": "261113", "key": "261113-A-3", "kind": "mistake"}, {"topic": "B. 이틀짜리 서울 출장", "sub": "어제 서울에 출장 왔어요", "ko": "어제 출장으로 서울에 왔어요.", "hint": "went to Seoul", "en": "I went to Seoul yesterday for a business trip.", "bad": "I came to Seoul", "fix": "I went to Seoul", "why": "듣는 사람 쪽에서 보면 went (지금 서울에서 말할 땐 came도 가능)", "id": "B-1", "date": "261113", "key": "261113-B-1", "kind": "mistake"}, {"topic": "B. 이틀짜리 서울 출장", "sub": "이틀짜리 출장이에요", "ko": "이틀짜리 출장이에요.", "hint": "a two-day trip", "en": "It's a two-day business trip.", "bad": "two days business trip", "fix": "a two-day business trip", "why": "숫자+단위가 꾸밀 땐 하이픈 + 단수 (two-day)", "id": "B-2", "date": "261113", "key": "261113-B-2", "kind": "mistake"}, {"topic": "B. 이틀짜리 서울 출장", "sub": "프로젝트 마무리하러 왔어요", "ko": "프로젝트를 마무리하려고 왔어요.", "hint": "to finish the project", "en": "I came here to finish the project.", "bad": "The project is finished", "fix": "to finish the project", "why": "목적(~하려고) = to + 동사원형", "id": "B-3", "date": "261113", "key": "261113-B-3", "kind": "mistake"}, {"topic": "B. 이틀짜리 서울 출장", "sub": "팀원들과 저녁을 먹었어요", "ko": "어젯밤에 팀원들과 저녁을 먹었어요.", "hint": "had dinner with", "en": "Last night I had dinner with the other project team members.", "bad": "had a dinner", "fix": "had dinner with", "why": "식사(dinner, lunch) 앞엔 보통 관사 없음", "id": "B-4", "date": "261113", "key": "261113-B-4", "kind": "mistake"}, {"topic": "C. 뉴스 이야기와 늦은 출근", "sub": "선거 어떻게 생각해요?", "ko": "선거에 대해 어떻게 생각해요?", "hint": "What do you think", "en": "What do you think about the election?", "bad": "How do you think", "fix": "What do you think", "why": "'어떻게 생각해요?' = What do you think about ~? (How X)", "id": "C-1", "date": "261113", "key": "261113-C-1", "kind": "mistake"}, {"topic": "C. 뉴스 이야기와 늦은 출근", "sub": "이제 끝난 건가요?", "ko": "트럼프 시대는 끝난 건가요?", "hint": "be over", "en": "Is the Trump era over?", "bad": "is ~ age end", "fix": "is ~ era over", "why": "끝나다 = be over (end X). 시대 = era가 자연스러움", "id": "C-2", "date": "261113", "key": "261113-C-2", "kind": "mistake"}, {"topic": "C. 뉴스 이야기와 늦은 출근", "sub": "왜 비난받는지 모르겠어요", "ko": "그 사람이 왜 비난받는지 이해가 안 돼요.", "hint": "being blamed for", "en": "I don't understand what he's being blamed for.", "bad": "why it is blame", "fix": "what he's being blamed for", "why": "blame A for B → A is (being) blamed for B. what ~ for 어순", "id": "C-3", "date": "261113", "key": "261113-C-3", "kind": "mistake"}, {"topic": "C. 뉴스 이야기와 늦은 출근", "sub": "늦었어요, 사무실 가야 해요", "ko": "사무실에 가야 해요. 늦었어요.", "hint": "running late", "en": "I need to get to my office. I'm running late.", "bad": "I'm so late", "fix": "I'm running late", "why": "지금 늦어지는 중 = I'm running late. 가야 한다 = need to get to", "id": "C-4", "date": "261113", "key": "261113-C-4", "kind": "mistake"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-1", "sub": "", "ko": "그게 무슨 뜻이에요?", "hint": "", "en": "What does that mean?", "bad": "", "fix": "", "why": "", "date": "261113", "key": "261113-E-1"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-2", "sub": "", "ko": "아직 거기 있어요?", "hint": "", "en": "Are you still there?", "bad": "", "fix": "", "why": "", "date": "261113", "key": "261113-E-2"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-3", "sub": "", "ko": "거기 얼마나 있어요?", "hint": "", "en": "How long will you be there?", "bad": "", "fix": "", "why": "", "date": "261113", "key": "261113-E-3"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-4", "sub": "", "ko": "누구랑 저녁 먹었어요?", "hint": "", "en": "Who did you have dinner with?", "bad": "", "fix": "", "why": "", "date": "261113", "key": "261113-E-4"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-5", "sub": "", "ko": "지난 일주일 내내 하락장이었어요.", "hint": "", "en": "It's been very bearish for the past week.", "bad": "", "fix": "", "why": "bear market 하락장 / bull market 상승장 (내가 한 말: the stock market is bear season)", "date": "261113", "key": "261113-E-5"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-6", "sub": "", "ko": "오늘 사임했어요.", "hint": "", "en": "He resigned today.", "bad": "", "fix": "", "why": "resign = 사임하다", "date": "261113", "key": "261113-E-6"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-7", "sub": "", "ko": "~할까 봐 걱정돼요.", "hint": "", "en": "I'm concerned that they'll pass new laws.", "bad": "", "fix": "", "why": "I'm concerned that ~ = ~할까 봐 걱정되다", "date": "261113", "key": "261113-E-7"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-8", "sub": "", "ko": "좀 웃기네요.", "hint": "", "en": "It's kind of funny.", "bad": "", "fix": "", "why": "", "date": "261113", "key": "261113-E-8"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-9", "sub": "", "ko": "지금 가야 해요?", "hint": "", "en": "Do you need to go now?", "bad": "", "fix": "", "why": "", "date": "261113", "key": "261113-E-9"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-10", "sub": "", "ko": "몇 분 일찍 가야 할 것 같아요.", "hint": "", "en": "I need to leave a few minutes early.", "bad": "", "fix": "", "why": "내가 한 말: Today's class is over / You need to end", "date": "261113", "key": "261113-E-10"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-11", "sub": "", "ko": "오늘은 여기까지 하죠.", "hint": "", "en": "Let's stop here for today.", "bad": "", "fix": "", "why": "= Can we end the class here? (내가 한 말: You need to end – 명령처럼 들림)", "date": "261113", "key": "261113-E-11"}, {"topic": "A. 일찍 출근한 아침", "sub": "오늘 일찍 출근했어요", "ko": "오늘 평소보다 일찍 사무실에 왔어요.", "hint": "came to the office early today", "en": "I came to the office early today.", "bad": "I came today early", "fix": "I came to the office early today", "why": "어순: 동사 + 장소 + early + 시간. 평소보다 = than usual", "id": "A-1", "date": "261118", "key": "261118-A-1", "kind": "mistake"}, {"topic": "A. 일찍 출근한 아침", "sub": "어제 일찍 잤어요", "ko": "어제 일찍 잤어요.", "hint": "went to bed", "en": "Yesterday I went to bed early.", "bad": "I came to bed", "fix": "I went to bed", "why": "자러 가다 = go to bed (come to bed는 '침대로 와')", "id": "A-2", "date": "261118", "key": "261118-A-2", "kind": "mistake"}, {"topic": "A. 일찍 출근한 아침", "sub": "보통 여섯 시간 자요", "ko": "저는 보통 여섯 시간 정도 자요.", "hint": "normally + 동사", "en": "I normally sleep about six hours.", "bad": "I sleep normally", "fix": "I normally sleep", "why": "빈도부사(normally, usually, often)는 일반동사 앞", "id": "A-3", "date": "261118", "key": "261118-A-3", "kind": "mistake"}, {"topic": "B. 저절로 터진 콜라 캔", "sub": "캔이 저절로 터졌어요", "ko": "캔이 저절로 터진 것 같아요.", "hint": "exploded on its own", "en": "Maybe the can exploded on its own.", "bad": "the can is exploded itself", "fix": "the can exploded on its own", "why": "explode는 스스로 터지는 것이라 수동태 X. 저절로 = on its own. explore(탐험하다)와 구분", "id": "B-1", "date": "261118", "key": "261118-B-1", "kind": "mistake"}, {"topic": "B. 저절로 터진 콜라 캔", "sub": "콜라를 닦고 있어요", "ko": "지금 책상에 쏟아진 콜라를 닦고 있어요.", "hint": "I'm mopping up", "en": "I'm mopping up the cola on my desk.", "bad": "I mopped the cola", "fix": "I'm mopping up the cola", "why": "지금 하는 중이면 현재진행. 쏟은 것을 닦다 = mop up", "id": "B-2", "date": "261118", "key": "261118-B-2", "kind": "mistake"}, {"topic": "B. 저절로 터진 콜라 캔", "sub": "다행히 망가진 건 없어요", "ko": "다행히 망가진 건 없었어요.", "hint": "nothing was damaged", "en": "Fortunately, nothing was damaged.", "bad": "nothing without damage", "fix": "nothing was damaged", "why": "물건은 nothing (no one은 사람). 손상되다 = be damaged", "id": "B-3", "date": "261118", "key": "261118-B-3", "kind": "mistake"}, {"topic": "B. 저절로 터진 콜라 캔", "sub": "작년부터 책상에 있었던 콜라", "ko": "그 콜라는 아마 작년부터 책상 위에 있었을 거예요.", "hint": "had been ~ since", "en": "Maybe the cola had been on my desk since last year.", "bad": "has been on my desk", "fix": "had been on my desk", "why": "터지기 전(과거 시점)까지 계속 = 과거완료 had been", "id": "B-4", "date": "261118", "key": "261118-B-4", "kind": "mistake"}, {"topic": "C. 탄산음료를 끊은 이유", "sub": "3년 전에 탄산음료를 끊었어요", "ko": "3년 전에 탄산음료를 끊었어요.", "hint": "stopped drinking", "en": "I stopped drinking soda three years ago.", "bad": "stopped to drink", "fix": "stopped drinking", "why": "stop -ing = 끊다, stop to do = ~하려고 멈추다 (정반대 뜻)", "id": "C-1", "date": "261118", "key": "261118-C-1", "kind": "mistake"}, {"topic": "C. 탄산음료를 끊은 이유", "sub": "어릴 땐 자주 마셨어요", "ko": "어렸을 때는 탄산음료를 자주 마셨어요.", "hint": "drank (drink의 과거)", "en": "When I was young, I often drank soda.", "bad": "I often drunk", "fix": "I often drank", "why": "drink-drank-drunk. 과거는 drank, drunk는 과거분사", "id": "C-2", "date": "261118", "key": "261118-C-2", "kind": "mistake"}, {"topic": "C. 탄산음료를 끊은 이유", "sub": "혈당이 높게 나왔어요", "ko": "건강검진에서 혈당이 높게 나왔어요.", "hint": "blood sugar level / health checkup", "en": "My blood sugar level was too high on my health checkup.", "bad": "blood sugar gauge is over", "fix": "blood sugar level was too high", "why": "혈당 수치 = blood sugar level. 건강검진 = health checkup", "id": "C-3", "date": "261118", "key": "261118-C-3", "kind": "mistake"}, {"topic": "C. 탄산음료를 끊은 이유", "sub": "위험해요", "ko": "(혈당이 높으면) 위험해요.", "hint": "dangerous (형용사)", "en": "It's dangerous.", "bad": "It's danger", "fix": "It's dangerous", "why": "danger는 명사, dangerous는 형용사. It's + 형용사", "id": "C-4", "date": "261118", "key": "261118-C-4", "kind": "mistake"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-1", "sub": "", "ko": "푹 잤군요?", "hint": "", "en": "So you got a good night's sleep, right?", "bad": "", "fix": "", "why": "a good night's sleep = 숙면", "date": "261118", "key": "261118-E-1"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-2", "sub": "", "ko": "보통 몇 시간 자요?", "hint": "", "en": "How long do you usually sleep for?", "bad": "", "fix": "", "why": "", "date": "261118", "key": "261118-E-2"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-3", "sub": "", "ko": "더 자고 싶었는데 일찍 깼어요.", "hint": "", "en": "I wanted to sleep in, but I woke up early.", "bad": "", "fix": "", "why": "sleep in = 늦잠 자다 (내가 한 말: my eyes opened)", "date": "261118", "key": "261118-E-3"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-4", "sub": "", "ko": "옷 갈아입어야 했어요?", "hint": "", "en": "Did you have to change your clothes?", "bad": "", "fix": "", "why": "", "date": "261118", "key": "261118-E-4"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-5", "sub": "", "ko": "다이어트 콜라예요, 일반 콜라예요?", "hint": "", "en": "Was it a diet cola or regular cola?", "bad": "", "fix": "", "why": "", "date": "261118", "key": "261118-E-5"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-6", "sub": "", "ko": "일반 콜라는 쏟으면 더 골치예요.", "hint": "", "en": "Regular cola is worse for a spill.", "bad": "", "fix": "", "why": "spill = 쏟음, 쏟다", "date": "261118", "key": "261118-E-6"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-7", "sub": "", "ko": "탄산음료 자주 마셔요?", "hint": "", "en": "Do you drink soda often?", "bad": "", "fix": "", "why": "", "date": "261118", "key": "261118-E-7"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-8", "sub": "", "ko": "제로 칼로리 탄산으로 바꿨어요.", "hint": "", "en": "I started drinking zero-calorie soda.", "bad": "", "fix": "", "why": "", "date": "261118", "key": "261118-E-8"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-9", "sub": "", "ko": "탄산이 너무 당길 때는 제로콜라를 골라요.", "hint": "", "en": "When I really crave soda, I go for a zero cola.", "bad": "", "fix": "", "why": "crave = 몹시 먹고 싶다, go for = ~을 고르다 (내가 한 말: eager to drink soda)", "date": "261118", "key": "261118-E-9"}, {"topic": "A. 김장한 주말", "sub": "이번 주말에 너무 피곤했어요", "ko": "이번 주말에 너무 피곤했어요.", "hint": "I was tired", "en": "I was so tired this weekend.", "bad": "this weekend is so tired", "fix": "I was so tired this weekend", "why": "피곤한 건 사람(tired), 피곤하게 만드는 건 tiring. 지난 주말은 과거 was", "id": "A-1", "date": "261123", "key": "261123-A-1", "kind": "mistake"}, {"topic": "A. 김장한 주말", "sub": "춥고 채소가 무거워요", "ko": "밖은 춥고, 채소는 엄청 무거워요.", "hint": "It's cold", "en": "It's cold and the vegetables are very heavy.", "bad": "outside is very cold", "fix": "It's very cold outside", "why": "날씨·기온 주어는 It", "id": "A-2", "date": "261123", "key": "261123-A-2", "kind": "mistake"}, {"topic": "A. 김장한 주말", "sub": "겨울 초입에 김치를 담가요", "ko": "전통적으로 한국 사람들은 겨울이 시작될 때 김치를 담가요.", "hint": "at the beginning of", "en": "Traditionally, Korean people make kimchi at the beginning of winter.", "bad": "in the opening winter", "fix": "at the beginning of winter", "why": "~이 시작될 때 = at the beginning of / at the start of", "id": "A-3", "date": "261123", "key": "261123-A-3", "kind": "mistake"}, {"topic": "A. 김장한 주말", "sub": "겨울을 준비하려고", "ko": "겨울을 대비해서 김치를 담가요.", "hint": "get ready for", "en": "Korean people make kimchi to get ready for winter.", "bad": "ready to winter", "fix": "to get ready for winter", "why": "~을 준비하다 = get ready for + 명사", "id": "A-4", "date": "261123", "key": "261123-A-4", "kind": "mistake"}, {"topic": "B. 30년 된 농부 장인어른", "sub": "30년째 농부세요", "ko": "장인어른은 30년째 농사를 지으세요.", "hint": "for 30 years", "en": "He's been a farmer for 30 years now.", "bad": "from 30 years", "fix": "for 30 years", "why": "현재완료 + for + 기간 / since + 시작 시점 (from X)", "id": "B-1", "date": "261123", "key": "261123-B-1", "kind": "mistake"}, {"topic": "B. 30년 된 농부 장인어른", "sub": "베테랑 농부예요", "ko": "장인어른은 전문 농부예요.", "hint": "professional / expert", "en": "He's a professional farmer.", "bad": "an expector farmer", "fix": "a professional farmer", "why": "전문가 = expert [ˈekspɜːrt], 직업으로 하는 사람 = professional", "id": "B-2", "date": "261123", "key": "261123-B-2", "kind": "mistake"}, {"topic": "B. 30년 된 농부 장인어른", "sub": "장인어른 직업은 농부예요", "ko": "장인어른 직업은 농부예요.", "hint": "He's a farmer", "en": "He's a farmer. He's always been a farmer.", "bad": "His job is farmer", "fix": "He's a farmer", "why": "직업 앞에 관사 a. His job is ~보다 He's a ~가 자연스러움", "id": "B-3", "date": "261123", "key": "261123-B-3", "kind": "mistake"}, {"topic": "C. 김치는 주식이자 건강식", "sub": "김치는 한국의 주식이에요", "ko": "김치는 한국에서 기본으로 먹는 음식이에요.", "hint": "staple", "en": "It's a staple food in Korea.", "bad": "only food", "fix": "a staple food", "why": "staple = 늘 먹는 기본 음식. only food는 '유일한 음식'", "id": "C-1", "date": "261123", "key": "261123-C-1", "kind": "mistake"}, {"topic": "C. 김치는 주식이자 건강식", "sub": "김치랑 밥만 있어도 돼요", "ko": "다른 반찬 없이 김치랑 밥만 먹을 수도 있어요.", "hint": "only A and B / without having any other", "en": "We can eat only kimchi and rice without having any other food.", "bad": "all kimchi and rice", "fix": "only kimchi and rice", "why": "~만 = only (all은 '전부'). ~없이 = without having any other ~", "id": "C-2", "date": "261123", "key": "261123-C-2", "kind": "mistake"}, {"topic": "C. 김치는 주식이자 건강식", "sub": "장에 좋아요", "ko": "김치는 장 건강에 좋아요.", "hint": "good for our gut", "en": "It's good for our gut.", "bad": "good for our ingestion", "fix": "good for our gut", "why": "장 = gut / intestines / digestive system. ingestion은 '섭취'", "id": "C-3", "date": "261123", "key": "261123-C-3", "kind": "mistake"}, {"topic": "C. 김치는 주식이자 건강식", "sub": "식사에 꼭 필요해요", "ko": "김치는 식사에 꼭 있어야 해요.", "hint": "a necessary part of", "en": "It's a necessary part of my meals.", "bad": "necessary food in my mouth", "fix": "a necessary part of my meals", "why": "식사의 필수 요소 = a necessary part of my meals. 별로 안 좋아해요 = I don't like it very much", "id": "C-4", "date": "261123", "key": "261123-C-4", "kind": "mistake"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-1", "sub": "", "ko": "주말 어땠어요?", "hint": "", "en": "How was your weekend?", "bad": "", "fix": "", "why": "", "date": "261123", "key": "261123-E-1"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-2", "sub": "", "ko": "배추는 어디서 구해요?", "hint": "", "en": "Where do you get the cabbages?", "bad": "", "fix": "", "why": "", "date": "261123", "key": "261123-E-2"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-3", "sub": "", "ko": "은퇴하고 농사를 시작하셨어요?", "hint": "", "en": "Did he start farming after he retired?", "bad": "", "fix": "", "why": "retire = 은퇴하다", "date": "261123", "key": "261123-E-3"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-4", "sub": "", "ko": "평생 직업이네요.", "hint": "", "en": "So it's a lifelong career for him.", "bad": "", "fix": "", "why": "", "date": "261123", "key": "261123-E-4"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-5", "sub": "", "ko": "신선한 채소로 김치를 담가서 좋네요.", "hint": "", "en": "It's nice that you get fresh vegetables to make kimchi with.", "bad": "", "fix": "", "why": "", "date": "261123", "key": "261123-E-5"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-6", "sub": "", "ko": "맛이 어때요?", "hint": "", "en": "How does it taste?", "bad": "", "fix": "", "why": "", "date": "261123", "key": "261123-E-6"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-7", "sub": "", "ko": "지방이 많아요, 적어요?", "hint": "", "en": "Is it high in fat or low in fat?", "bad": "", "fix": "", "why": "high in ~ / low in ~ = ~이 많은 / 적은", "date": "261123", "key": "261123-E-7"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-8", "sub": "", "ko": "달고 시고 매워요.", "hint": "", "en": "It's sweet, sour, and spicy.", "bad": "", "fix": "", "why": "", "date": "261123", "key": "261123-E-8"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-9", "sub": "", "ko": "고기만큼 비싸요.", "hint": "", "en": "It's just as expensive as meat.", "bad": "", "fix": "", "why": "as ~ as = ~만큼 (내가 한 말: Same price, same weight for meat)", "date": "261123", "key": "261123-E-9"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-10", "sub": "", "ko": "뭐라고 설명해야 할지 모르겠어요.", "hint": "", "en": "I don't know how to explain it.", "bad": "", "fix": "", "why": "내가 한 말: I cannot express expression", "date": "261123", "key": "261123-E-10"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-11", "sub": "", "ko": "손가락처럼 생겼어요.", "hint": "", "en": "It looks like a finger.", "bad": "", "fix": "", "why": "look like = ~처럼 생기다, taste like = 맛이 ~ 같다 (내가 한 말: It tastes like a finger)", "date": "261123", "key": "261123-E-11"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-12", "sub": "", "ko": "(말을 마치며) 그게 다예요.", "hint": "", "en": "That's it.", "bad": "", "fix": "", "why": "내가 한 말: It's over time ('시간 초과'처럼 들림)", "date": "261123", "key": "261123-E-12"}, {"topic": "A. 출근길과 200년 전 이야기", "sub": "도로가 한산해요", "ko": "하늘은 파랗고 도로는 한산해요.", "hint": "the streets are", "en": "The sky is blue and the streets are not busy.", "bad": "the street is", "fix": "the streets are", "why": "도로 전체 → 복수 streets + are (about monster → monsters도 같은 실수)", "id": "A-1", "date": "261125", "key": "261125-A-1", "kind": "mistake"}, {"topic": "A. 출근길과 200년 전 이야기", "sub": "그때는 증기기관차도 없었어요", "ko": "200년 전에는 증기기관차조차 없었어요.", "hint": "weren't even ~ back then", "en": "There weren't even steam trains back then.", "bad": "there was no steam train", "fix": "There weren't even steam trains", "why": "여럿 → 복수 + weren't. not even = ~조차, back then = 그 당시 (that age X)", "id": "A-2", "date": "261125", "key": "261125-A-2", "kind": "mistake"}, {"topic": "A. 출근길과 200년 전 이야기", "sub": "인간이 생명을 만들 수 있다고 생각했어요", "ko": "사람들은 미래에 인간이 생명을 만들고 조종할 수 있다고 생각했어요.", "hint": "could create ~ in the future", "en": "People thought humans could create life and control life in the future.", "bad": "can make ~ for future", "fix": "could create ~ in the future", "why": "thought(과거) 뒤엔 could. 미래에 = in the future (for future X)", "id": "A-3", "date": "261125", "key": "261125-A-3", "kind": "mistake"}, {"topic": "B. 프랑켄슈타인에 대한 오해와 진실", "sub": "프랑켄슈타인이 괴물 이름인 줄 알았어요", "ko": "책을 읽기 전엔 프랑켄슈타인이 괴물 이름인 줄 알았어요.", "hint": "used to think", "en": "I used to think Frankenstein was the monster's name.", "bad": "is monster's name", "fix": "was the monster's name", "why": "과거 생각 속 내용도 과거(is → was) + 관사 the. ~인 줄 알았다 = I used to think ~", "id": "B-1", "date": "261125", "key": "261125-B-1", "kind": "mistake"}, {"topic": "B. 프랑켄슈타인에 대한 오해와 진실", "sub": "힘만 세고 똑똑하지 않은 줄 알았어요", "ko": "괴물이 힘은 세지만 똑똑하지는 않은 줄 알았어요.", "hint": "I thought (I knew X)", "en": "I thought the monster was strong but not intelligent.", "bad": "I knew", "fix": "I thought", "why": "잘못 알던 것은 I thought. knew는 '사실을 알았다'", "id": "B-2", "date": "261125", "key": "261125-B-2", "kind": "mistake"}, {"topic": "B. 프랑켄슈타인에 대한 오해와 진실", "sub": "괴물은 아주 똑똑했어요", "ko": "알고 보니 괴물은 아주 똑똑하다는 걸 알게 됐어요.", "hint": "highly intelligent", "en": "I learned the monster is highly intelligent.", "bad": "has high intelligence", "fix": "is highly intelligent", "why": "intelligence = 지능(명사), intelligent = 똑똑한(형용사). highly = 매우", "id": "B-3", "date": "261125", "key": "261125-B-3", "kind": "mistake"}, {"topic": "B. 프랑켄슈타인에 대한 오해와 진실", "sub": "사람들은 괴물에게 편견이 있었어요", "ko": "사람들은 괴물에게 큰 편견을 가지고 있었어요.", "hint": "prejudiced against", "en": "Humans are very prejudiced against the monster.", "bad": "have highly biased about", "fix": "are prejudiced against", "why": "편견이 있다 = be prejudiced against ~ (against to X)", "id": "B-4", "date": "261125", "key": "261125-B-4", "kind": "mistake"}, {"topic": "C. 슬픈 결말과 추천", "sub": "괴물을 없애고 싶어 했어요", "ko": "프랑켄슈타인은 괴물을 없애고 싶어 했어요.", "hint": "destroy his own creation", "en": "Frankenstein wanted to destroy the monster, his own creation.", "bad": "remove", "fix": "destroy", "why": "파괴해서 없애다 = destroy. remove는 '치우다, 제거하다'", "id": "C-1", "date": "261125", "key": "261125-C-1", "kind": "mistake"}, {"topic": "C. 슬픈 결말과 추천", "sub": "괴물은 아내를 만들어 달라고 했어요", "ko": "괴물은 프랑켄슈타인이 자기 아내를 만들어 주길 원했어요.", "hint": "wanted him to make", "en": "The monster wanted him to make him a wife.", "bad": "wanted to make", "fix": "wanted him to make", "why": "남이 해 주길 원하다 = want + 사람 + to 동사. make him a wife = make a wife for him", "id": "C-2", "date": "261125", "key": "261125-C-2", "kind": "mistake"}, {"topic": "C. 슬픈 결말과 추천", "sub": "괴물이 불쌍했어요", "ko": "창조자에게 버림받아서 괴물이 불쌍했어요.", "hint": "felt sorry for", "en": "I felt sorry for the monster. He was discarded by his creator.", "bad": "sorry about", "fix": "felt sorry for", "why": "불쌍하다 = feel sorry for. sorry about = 내 잘못이 미안하다", "id": "C-3", "date": "261125", "key": "261125-C-3", "kind": "mistake"}, {"topic": "C. 슬픈 결말과 추천", "sub": "이 책 강력 추천해요", "ko": "요즘 같은 때에 꼭 읽어 볼 만한 책이에요.", "hint": "highly recommend", "en": "I would highly recommend this book, especially nowadays.", "bad": "a very recommendable book", "fix": "I would highly recommend", "why": "강력 추천 = I would highly recommend ~. 요즘 = nowadays (in this time X)", "id": "C-4", "date": "261125", "key": "261125-C-4", "kind": "mistake"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-1", "sub": "", "ko": "길은 어때요?", "hint": "", "en": "How's the traffic?", "bad": "", "fix": "", "why": "", "date": "261125", "key": "261125-E-1"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-2", "sub": "", "ko": "제가 생각나는 건 그 정도예요.", "hint": "", "en": "Those are the main ones I can think of.", "bad": "", "fix": "", "why": "", "date": "261125", "key": "261125-E-2"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-3", "sub": "", "ko": "원작 프랑켄슈타인 말이죠?", "hint": "", "en": "The original Frankenstein, right?", "bad": "", "fix": "", "why": "", "date": "261125", "key": "261125-E-3"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-4", "sub": "", "ko": "그걸 썼을 때 겨우 20대였어요.", "hint": "", "en": "She was only in her 20s when she wrote that.", "bad": "", "fix": "", "why": "in one's 20s = 20대에", "date": "261125", "key": "261125-E-4"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-5", "sub": "", "ko": "근대사에서 가장 중요한 책 중 하나예요.", "hint": "", "en": "It's one of the most important books in modern history.", "bad": "", "fix": "", "why": "one of the + 최상급 + 복수명사", "date": "261125", "key": "261125-E-5"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-6", "sub": "", "ko": "미안해요, 재채기가 나와서요.", "hint": "", "en": "Sorry, I had to sneeze.", "bad": "", "fix": "", "why": "", "date": "261125", "key": "261125-E-6"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-7", "sub": "", "ko": "말을 잘하고 좀 시적이에요.", "hint": "", "en": "He's well-spoken. He's kind of poetic.", "bad": "", "fix": "", "why": "well-spoken = 말을 조리 있게 잘하는", "date": "261125", "key": "261125-E-7"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-8", "sub": "", "ko": "결말이 좀 슬프죠?", "hint": "", "en": "The ending is kind of sad, right?", "bad": "", "fix": "", "why": "", "date": "261125", "key": "261125-E-8"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-9", "sub": "", "ko": "인간은 생각하는 기계를 만들고 있어요.", "hint": "", "en": "Humans are making thinking machines.", "bad": "", "fix": "", "why": "내가 한 말: human make think of a machine", "date": "261125", "key": "261125-E-9"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-10", "sub": "", "ko": "많은 사람들이 그렇게 말해요.", "hint": "", "en": "Many people have made that observation.", "bad": "", "fix": "", "why": "observation = (관찰에서 나온) 의견", "date": "261125", "key": "261125-E-10"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-11", "sub": "", "ko": "오늘은 시간이 다 된 것 같아요.", "hint": "", "en": "I think we are out of time for today.", "bad": "", "fix": "", "why": "", "date": "261125", "key": "261125-E-11"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-12", "sub": "", "ko": "괴물은 창조자가 자기를 쫓아오게 도와줬어요.", "hint": "", "en": "The monster helped his creator chase him.", "bad": "", "fix": "", "why": "help + 사람 + 동사원형 (내가 한 말: Helped to chasing the creator)", "date": "261125", "key": "261125-E-12"}, {"kind": "expr", "topic": "Hunter 표현", "id": "E-13", "sub": "", "ko": "아담처럼 첫 번째 피조물이었어요.", "hint": "", "en": "He was like Adam, the first creation.", "bad": "", "fix": "", "why": "like = ~처럼 (내가 한 말: It was on Adam)", "date": "261125", "key": "261125-E-13"}];
+const NOTES = [{"type": "문법", "ko": "지금 가는 중", "en": "I'm on my way to my car.", "why": "I'm going to ~는 미래 계획처럼 들림", "refs": [], "date": "261019"}, {"type": "문법", "ko": "간접의문문 어순 (의문사 + 주어 + 동사)", "en": "I forgot where I parked. / what the birds eat", "why": "where did I park X → where I parked", "refs": [], "date": "261019"}, {"type": "문법", "ko": "조건과 결과", "en": "If someone parks outside the lines, the guard will give them a ticket.", "why": "When/If ~, ... will ~", "refs": [], "date": "261019"}, {"type": "문법", "ko": "3인칭 단수", "en": "The guard gives me a ticket. / What the birds eat causes it.", "why": "주어가 3인칭 단수면 동사에 -s", "refs": [], "date": "261019"}, {"type": "문법", "ko": "filled up with / doesn't have a ~", "en": "The garage is filled up with cars. / It doesn't have a roof.", "why": "has not roof X", "refs": [], "date": "261019"}, {"type": "발음", "ko": "까치", "en": "magpie", "why": "[ˈmæɡpaɪ]", "refs": [], "date": "261019"}, {"type": "발음", "ko": "앞유리", "en": "windshield", "why": "[ˈwɪndʃiːld]", "refs": [], "date": "261019"}, {"type": "발음", "ko": "차고·주차장", "en": "garage", "why": "[ɡəˈrɑːʒ]", "refs": [], "date": "261019"}, {"type": "발음", "ko": "카나리아", "en": "canary", "why": "[kəˈneri]", "refs": [], "date": "261019"}, {"type": "문법", "ko": "날씨 표현", "en": "It's a foggy day.", "why": "day 앞 관사 a", "refs": [], "date": "261021"}, {"type": "문법", "ko": "과거 이야기는 과거시제", "en": "grew, learned, started", "why": "", "refs": [], "date": "261021"}, {"type": "문법", "ko": "수동", "en": "Rice started being produced.", "why": "start + being p.p.", "refs": [], "date": "261021"}, {"type": "문법", "ko": "목적 to부정사", "en": "to grow rice / to prevent COVID", "why": "~하기 위해 = to + 동사원형", "refs": [], "date": "261021"}, {"type": "문법", "ko": "경험 have been to", "en": "I have been to Germany.", "why": "have gone to = 가서 아직 거기 있음", "refs": [], "date": "261021"}, {"type": "문법", "ko": "명사가 명사를 꾸밈", "en": "rice field, rice agriculture", "why": "", "refs": [], "date": "261021"}, {"type": "발음", "ko": "인삼", "en": "ginseng", "why": "[ˈdʒɪnseŋ]", "refs": [], "date": "261021"}, {"type": "발음", "ko": "항산화 물질", "en": "antioxidant", "why": "[ˌæntiˈɑːksɪdənt]", "refs": [], "date": "261021"}, {"type": "발음", "ko": "논", "en": "paddy", "why": "[ˈpædi]", "refs": [], "date": "261021"}, {"type": "발음", "ko": "콤바인 (명사)", "en": "combine", "why": "[ˈkɑːmbaɪn]", "refs": [], "date": "261021"}, {"type": "반복", "ko": "day 앞 관사 a 빠뜨림", "en": "a nice day / a foggy day / an unlucky day", "why": "very nice day (10/23), foggy day (10/21), today is unlucky day (11/13)", "refs": ["261021-A-1", "261023-A-1", "261113"], "date": "261021"}, {"type": "문법", "ko": "과거 이야기는 끝까지 과거시제", "en": "took, bit, was feeding, bred, couldn't", "why": "", "refs": [], "date": "261023"}, {"type": "문법", "ko": "불규칙 동사", "en": "bite-bit-bitten / breed-bred-bred / take-took-taken / give-gave-given", "why": "", "refs": [], "date": "261023"}, {"type": "문법", "ko": "수동태 '받았다'", "en": "I was given the hedgehogs by my friend.", "why": "I gave = 내가 줬다", "refs": [], "date": "261023"}, {"type": "문법", "ko": "동물 전체 이야기", "en": "Hedgehogs don't eat vegetables.", "why": "관사 없이 복수형", "refs": [], "date": "261023"}, {"type": "발음", "ko": "걷다 / 일하다", "en": "walk / work", "why": "walk [wɔːk] l 묵음 / work [wɜːrk] r 소리", "refs": [], "date": "261023"}, {"type": "발음", "ko": "번식 / 숨쉬기", "en": "breeding / breathing", "why": "ee는 길게 / th는 혀를 내밀고", "refs": [], "date": "261023"}, {"type": "발음", "ko": "날카로운 / 짧은", "en": "sharp / short", "why": "", "refs": [], "date": "261023"}, {"type": "발음", "ko": "송곳니", "en": "canine", "why": "[ˈkeɪnaɪn]", "refs": [], "date": "261023"}, {"type": "발음", "ko": "고슴도치", "en": "hedgehog", "why": "[ˈhedʒhɔːɡ] 앞에 강세", "refs": [], "date": "261023"}, {"type": "문법", "ko": "현재완료 (계속)", "en": "I've been at the training center since Monday. / We've been making it for two months.", "why": "since + 시점 / for + 기간", "refs": [], "date": "261104"}, {"type": "문법", "ko": "동사 + 사람 + to do", "en": "encourage employees to compete / order an AI to do my work", "why": "", "refs": [], "date": "261104"}, {"type": "문법", "ko": "lose - lost", "en": "Our team lost.", "why": "was lost = 길을 잃었다", "refs": [], "date": "261104"}, {"type": "문법", "ko": "전치사 + -ing", "en": "worry about losing their job", "why": "11/11 protect from drying out과 같은 규칙", "refs": [], "date": "261104"}, {"type": "문법", "ko": "분야로서의 AI는 무관사", "en": "Our ability to handle AI has increased.", "why": "특정 프로그램 하나는 an AI / the AI", "refs": [], "date": "261104"}, {"type": "발음", "ko": "상 / 가격", "en": "prize / price", "why": "[praɪz] z 소리 / [praɪs] s 소리", "refs": [], "date": "261104"}, {"type": "발음", "ko": "거대한", "en": "huge", "why": "[hjuːdʒ]", "refs": [], "date": "261104"}, {"type": "발음", "ko": "발표하다", "en": "announce", "why": "[əˈnaʊns]", "refs": [], "date": "261104"}, {"type": "단위", "ko": "만·십만·백만", "en": "1만 = ten thousand / 10만 = a hundred thousand / 100만 = one million", "why": "", "refs": [], "date": "261104"}, {"type": "단위", "ko": "천만·억", "en": "1000만 = ten million / 5000만 = fifty million / 1억 = a hundred million / 10억 = one billion", "why": "0을 세 개씩 끊어 읽기: 50,000,000 = fifty million", "refs": [], "date": "261104"}, {"type": "문법", "ko": "지금 하는 동작", "en": "I'm now entering a side street.", "why": "현재진행 (I enter는 습관)", "refs": [], "date": "261106"}, {"type": "문법", "ko": "정해진 가까운 계획", "en": "A college friend is coming to visit today.", "why": "will보다 현재진행이 자연스러움", "refs": [], "date": "261106"}, {"type": "문법", "ko": "빈도", "en": "once every three months", "why": "once per three months X", "refs": [], "date": "261106"}, {"type": "문법", "ko": "pay for + 대상", "en": "I'll pay for the meal. / I'll pick up the check.", "why": "pay a meal X", "refs": [], "date": "261106"}, {"type": "문법", "ko": "smell like + 명사 / smell + 형용사", "en": "It smells like feet. / It smells weird.", "why": "", "refs": [], "date": "261106"}, {"type": "발음", "ko": "대학 / 동료", "en": "college / colleague", "why": "[ˈkɑːlɪdʒ] / [ˈkɑːliːɡ]", "refs": [], "date": "261106"}, {"type": "발음", "ko": "유제품 / 매일의", "en": "dairy / daily", "why": "[ˈderi] / [ˈdeɪli]", "refs": [], "date": "261106"}, {"type": "발음", "ko": "골목", "en": "alley", "why": "[ˈæli]", "refs": [], "date": "261106"}, {"type": "발음", "ko": "자기 성찰적인", "en": "introspective", "why": "[ˌɪntrəˈspektɪv]", "refs": [], "date": "261106"}, {"type": "발음", "ko": "젤라틴 같은", "en": "gelatinous", "why": "[dʒəˈlætɪnəs]", "refs": [], "date": "261106"}, {"type": "반복", "ko": "일반적인 이야기에 the 붙임", "en": "Hedgehogs don't eat vegetables. / He likes spicy food. / handle AI", "why": "The hedgehogs don't eat (10/23), the spicy food (11/06), handle the AI (11/04)", "refs": ["261023", "261106", "261104-C-2"], "date": "261106"}, {"type": "문법", "ko": "protect A from -ing", "en": "It protects my hair from drying out.", "why": "from 뒤 동사는 -ing", "refs": [], "date": "261111"}, {"type": "문법", "ko": "빈도", "en": "three times a week", "why": "for 붙이지 않음 (= per week)", "refs": [], "date": "261111"}, {"type": "문법", "ko": "plan to / 목적의 to", "en": "I plan to go running to lose weight.", "why": "to + 동사원형", "refs": [], "date": "261111"}, {"type": "문법", "ko": "give + 사람 + motivation", "en": "It gives me motivation.", "why": "motivate는 동사, motivation은 명사", "refs": [], "date": "261111"}, {"type": "문법", "ko": "how to + 동사", "en": "how to play soccer / how to move my arms", "why": "", "refs": [], "date": "261111"}, {"type": "문법", "ko": "be supposed to", "en": "You're supposed to use the front of your foot.", "why": "주어는 사람", "refs": [], "date": "261111"}, {"type": "발음", "ko": "걷기 / 일하기", "en": "walking / working", "why": "Working is good for health → walking", "refs": [], "date": "261111"}, {"type": "발음", "ko": "달리기 / 배우기", "en": "running / learning", "why": "r은 혀를 입천장에 대지 않음", "refs": [], "date": "261111"}, {"type": "발음", "ko": "촉촉한", "en": "moist", "why": "[mɔɪst]", "refs": [], "date": "261111"}, {"type": "단위", "ko": "Hunter 몸무게", "en": "almost 230 pounds ≈ 104 kg", "why": "", "refs": [], "date": "261111"}, {"type": "단위", "ko": "Hunter 키", "en": "6'1\" (six foot one) ≈ 185 cm", "why": "", "refs": [], "date": "261111"}, {"type": "단위", "ko": "파운드 → kg", "en": "pounds ÷ 2.2 ≈ kg", "why": "150 lb ≈ 68 kg, 200 lb ≈ 91 kg", "refs": [], "date": "261111"}, {"type": "단위", "ko": "피트·인치 → cm", "en": "1 foot ≈ 30 cm, 1 inch ≈ 2.5 cm", "why": "5'7\" ≈ 170 cm, 5'10\" ≈ 178 cm", "refs": [], "date": "261111"}, {"type": "반복", "ko": "walk ↔ work 발음", "en": "walking / working", "why": "working in the park (10/23), Working is good for health (11/11)", "refs": ["261023", "261111"], "date": "261111"}, {"type": "반복", "ko": "be동사 + 일반동사", "en": "is make → makes / is protect → protects", "why": "Ginseng is make (10/21), is protect (11/11)", "refs": ["261021-C-1", "261111-A-2"], "date": "261111"}, {"type": "반복", "ko": "목적은 to + 동사원형", "en": "to grow rice / to lose weight", "why": "when grow rice (10/21), for lose (11/11)", "refs": ["261021-B-4", "261111-B-3"], "date": "261111"}, {"type": "문법", "ko": "요일 + the + 서수", "en": "Friday the 13th / Sunday the 5th", "why": "of X", "refs": [], "date": "261113"}, {"type": "문법", "ko": "형용사 vs 부사", "en": "unlucky (운이 나쁜) / unfortunately (불행하게도)", "why": "", "refs": [], "date": "261113"}, {"type": "문법", "ko": "하이픈 형용사는 단수", "en": "a two-day trip / a five-minute walk", "why": "two days trip X", "refs": [], "date": "261113"}, {"type": "문법", "ko": "의견 묻기 / 끝나다", "en": "What do you think about ~? / Is it over?", "why": "How do you think X", "refs": [], "date": "261113"}, {"type": "문법", "ko": "수동 진행", "en": "He's being blamed for ~.", "why": "be being p.p. = ~되고 있는 중", "refs": [], "date": "261113"}, {"type": "발음", "ko": "암살", "en": "assassination", "why": "[əˌsæsɪˈneɪʃn]", "refs": [], "date": "261113"}, {"type": "발음", "ko": "카이사르", "en": "Caesar", "why": "[ˈsiːzər]", "refs": [], "date": "261113"}, {"type": "발음", "ko": "선거", "en": "election", "why": "[ɪˈlekʃn]", "refs": [], "date": "261113"}, {"type": "발음", "ko": "시대", "en": "era", "why": "[ˈɪrə]", "refs": [], "date": "261113"}, {"type": "발음", "ko": "하락세의", "en": "bearish", "why": "[ˈberɪʃ]", "refs": [], "date": "261113"}, {"type": "총평", "ko": "Hunter 총평", "en": "We discussed drinking soda and a spill. He had good pronunciation but grammar is still something to practice.", "why": "탄산음료와 쏟은 콜라 이야기를 나눔. 발음은 좋았고, 문법은 더 연습이 필요함", "refs": [], "date": "261118"}, {"type": "문법", "ko": "빈도부사 위치", "en": "I normally sleep about six hours. / I often drank soda.", "why": "일반동사 앞 (be동사 뒤)", "refs": [], "date": "261118"}, {"type": "문법", "ko": "자동사 vs 타동사", "en": "The can exploded. / Nothing was damaged.", "why": "explode는 스스로 터짐(수동태 X), damage는 손상시키다(수동태 필요)", "refs": [], "date": "261118"}, {"type": "문법", "ko": "과거완료", "en": "The cola had been on my desk since last year.", "why": "과거 시점까지 계속된 일", "refs": [], "date": "261118"}, {"type": "문법", "ko": "stop -ing vs stop to do", "en": "I stopped drinking soda. / I used to stop to get a soda on my way to school.", "why": "끊다 / (가다가) 사 먹으려고 멈추다", "refs": [], "date": "261118"}, {"type": "문법", "ko": "명사 vs 형용사", "en": "danger → dangerous / health → healthy", "why": "It's + 형용사", "refs": [], "date": "261118"}, {"type": "발음", "ko": "터지다 / 탐험하다", "en": "explode / explore", "why": "[ɪkˈsploʊd] / [ɪkˈsplɔːr]", "refs": [], "date": "261118"}, {"type": "발음", "ko": "마셨다 / 과거분사", "en": "drank / drunk", "why": "[dræŋk] / [drʌŋk]", "refs": [], "date": "261118"}, {"type": "발음", "ko": "대걸레질하다", "en": "mop", "why": "[mɑːp]", "refs": [], "date": "261118"}, {"type": "반복", "ko": "drink-drank-drunk 과거형", "en": "I often drank soda. / We had dinner and drank beer.", "why": "We ate dinner and drunk (11/04), I often drunk (11/18)", "refs": ["261104", "261118-C-2"], "date": "261118"}, {"type": "반복", "ko": "지금 하는 동작은 현재진행", "en": "I'm entering a side street. / I'm mopping up the cola.", "why": "I enter the narrow way (11/06), I mopped the cola (11/18)", "refs": ["261106-A-1", "261118-B-2"], "date": "261118"}, {"type": "문법", "ko": "tired vs tiring", "en": "I was tired. / It was a tiring weekend.", "why": "-ed = 느끼는 사람 / -ing = 그렇게 만드는 것", "refs": [], "date": "261123"}, {"type": "문법", "ko": "날씨 주어 It", "en": "It's cold outside.", "why": "outside is cold X", "refs": [], "date": "261123"}, {"type": "문법", "ko": "시기·준비", "en": "at the beginning of winter / to get ready for winter", "why": "", "refs": [], "date": "261123"}, {"type": "문법", "ko": "현재완료 + for / since", "en": "He's been a farmer for 30 years. / since 1996", "why": "from X", "refs": [], "date": "261123"}, {"type": "문법", "ko": "직업 앞 a", "en": "He's a farmer.", "why": "His job is farmer X", "refs": [], "date": "261123"}, {"type": "문법", "ko": "only ~ without having any other ~", "en": "We can eat only kimchi and rice without having any other food.", "why": "", "refs": [], "date": "261123"}, {"type": "발음", "ko": "싼 / 칩", "en": "cheap / chip", "why": "[tʃiːp] 길게 / [tʃɪp] 짧게", "refs": [], "date": "261123"}, {"type": "발음", "ko": "서른 / 셋", "en": "thirty / three", "why": "[ˈθɜːrti] / [θriː]", "refs": [], "date": "261123"}, {"type": "발음", "ko": "전문가", "en": "expert", "why": "[ˈekspɜːrt]", "refs": [], "date": "261123"}, {"type": "발음", "ko": "장", "en": "intestine", "why": "[ɪnˈtestɪn]", "refs": [], "date": "261123"}, {"type": "발음", "ko": "주식", "en": "staple", "why": "[ˈsteɪpl]", "refs": [], "date": "261123"}, {"type": "발음", "ko": "유산균", "en": "probiotic", "why": "[ˌproʊbaɪˈɑːtɪk]", "refs": [], "date": "261123"}, {"type": "반복", "ko": "날씨 주어는 It", "en": "It's foggy outside. / It's very cold outside.", "why": "the outside is foggy day (10/21), outside is very cold (11/23)", "refs": ["261021", "261123-A-2"], "date": "261123"}, {"type": "반복", "ko": "고추 = chili peppers", "en": "He grows rice, chili peppers, and ginseng. / He grows red chili peppers.", "why": "chili, Korean chili (10/21), red chili (11/23)", "refs": ["261021-A-4", "261123"], "date": "261123"}, {"type": "문법", "ko": "시제 일치", "en": "People thought humans could ~ / I thought that it was ~", "why": "과거 동사 뒤 that절도 과거", "refs": [], "date": "261125"}, {"type": "문법", "ko": "잘못 알던 것 vs 사실", "en": "I thought ~ / I knew ~", "why": "틀린 생각엔 knew X", "refs": [], "date": "261125"}, {"type": "문법", "ko": "명사 vs 형용사", "en": "intelligence (지능) / intelligent (똑똑한)", "why": "has high intelligence → is highly intelligent", "refs": [], "date": "261125"}, {"type": "문법", "ko": "want + 사람 + to", "en": "The monster wanted him to make him a wife.", "why": "wanted to make = 내가 직접 만들고 싶다", "refs": [], "date": "261125"}, {"type": "문법", "ko": "sorry for vs sorry about", "en": "I felt sorry for him. / I'm sorry about that.", "why": "불쌍하다 vs 미안하다", "refs": [], "date": "261125"}, {"type": "발음", "ko": "과거형 read", "en": "read", "why": "현재 [riːd] / 과거 [red]", "refs": [], "date": "261125"}, {"type": "발음", "ko": "편견이 있는", "en": "prejudiced", "why": "[ˈpredʒədɪst]", "refs": [], "date": "261125"}, {"type": "발음", "ko": "똑똑한", "en": "intelligent", "why": "[ɪnˈtelɪdʒənt]", "refs": [], "date": "261125"}, {"type": "발음", "ko": "창조물", "en": "creation", "why": "[kriˈeɪʃn]", "refs": [], "date": "261125"}, {"type": "발음", "ko": "시적인", "en": "poetic", "why": "[poʊˈetɪk]", "refs": [], "date": "261125"}, {"type": "반복", "ko": "여럿인데 단수로 말함 (복수 -s)", "en": "The streets are not busy. / There weren't even steam trains.", "why": "the project member (11/13), the street is · about monster · no steam train · Human can (11/25)", "refs": ["261113", "261125-A-1", "261125-A-2"], "date": "261125"}];
+const EXPR = 'Hunter 표현';
+const MISTAKES_ONLY = '__mistakes';
+const DAY = 86400000;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+const fmtDate = (d) => '20' + d.slice(0, 2) + '.' + d.slice(2, 4) + '.' + d.slice(4, 6);
+const mainEn = (c) => c.en.split(' / ')[0];
+// 설명: 문장(. )과 'A = B' 포인트를 쉼표로 이어 붙인 곳은 한 줄에 하나씩
+const splitPoints = (p) => p.split(/,\s+/).reduce((out, t) => {
+  const last = out[out.length - 1];
+  if (last !== undefined && !(last.includes('=') && t.includes('='))) out[out.length - 1] = last + ', ' + t; else out.push(t);
+  return out;
+}, []);
+const lines = (s) => String(s).split(/\.\s+/).flatMap(splitPoints).map((p) => esc(p.trim().replace(/\.$/, ''))).filter(Boolean).join('<br>');
+const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+
+// 단골 실수 (recurring mistakes): card key -> the 반복 note it belongs to
+const REPEAT = {};
+NOTES.filter((n) => n.type === '반복').forEach((n) => n.refs.forEach((r) => { if (r.includes('-')) REPEAT[r] = n; }));
+const LOOP = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>';
+const repeatBadge = (c) => REPEAT[c.key] ? '<span class="badge">' + LOOP + '단골 실수</span>' : '';
+const repeatLine = (c) => {
+  const n = REPEAT[c.key];
+  return n ? '<div class="repeat-line"><b>' + LOOP + '단골 실수 · ' + esc(n.ko) + '</b>' + (n.why ? '<span>' + lines(n.why) + '</span>' : '') + '</div>' : '';
+};
+const noteDates = (n) => n.type === '반복' ? [n.date].concat(n.refs.map((r) => r.slice(0, 6))) : [n.date];
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+const S = {
+  view: 'cards', date: store.get('fDate', 'all'), topic: store.get('fTopic', 'all'),
+  i: 0, flipped: false, shuffled: false, order: null,
+  progress: store.get('progress', {}), saveMode: 'local',
+  queue: null, qpos: 0, shown: false, retried: {}, doneToday: store.get('doneToday', { day: 0, n: 0, again: 0 })
+};
+// records carried over from data/review_progress.json (build time): keep whichever was graded last
+(() => { const seed = {"261021-A-1": {"due": 1793286000000, "iv": 7, "last": 1792738514537, "n": 1}, "261021-A-2": {"due": 1793286000000, "iv": 7, "last": 1792738520686, "n": 1}, "261021-A-3": {"due": 1793286000000, "iv": 7, "last": 1792738527300, "n": 1}, "261021-A-4": {"due": 1792940400000, "iv": 3, "last": 1792738592948, "n": 1}, "261021-B-1": {"due": 1792681200000, "iv": 0, "last": 1792738649481, "n": 2}, "261021-B-2": {"due": 1792681200000, "iv": 0, "last": 1792738605576, "n": 1}, "261021-B-3": {"due": 1792767600000, "iv": 1, "last": 1792738609381, "n": 1}, "261021-B-4": {"due": 1792767600000, "iv": 1, "last": 1792738611736, "n": 1}, "261021-C-1": {"due": 1792767600000, "iv": 1, "last": 1792738614053, "n": 1}, "261021-C-2": {"due": 1792767600000, "iv": 1, "last": 1792738619986, "n": 1}, "261021-C-3": {"due": 1792940400000, "iv": 3, "last": 1792738629046, "n": 1}, "261021-C-4": {"due": 1793286000000, "iv": 7, "last": 1792738632713, "n": 1}}; let ch = false;
+  Object.keys(seed).forEach((k) => { const l = S.progress[k]; if (!l || (seed[k].last || 0) > (l.last || 0)) { S.progress[k] = seed[k]; ch = true; } });
+  if (ch) store.set('progress', S.progress); })();
+if (S.doneToday.day !== today0()) S.doneToday = { day: today0(), n: 0, again: 0 };
+
+const byDate = (c) => S.date === 'all' || c.date === S.date;
+function deck() {
+  return CARDS.filter((c) => byDate(c) && (S.topic === 'all'
+    || (S.topic === MISTAKES_ONLY ? c.kind === 'mistake' : c.topic === S.topic)));
+}
+
+/* ---------- filters ---------- */
+function fillFilters() {
+  const dates = [...new Set(CARDS.map((c) => c.date))].sort().reverse();
+  if (S.date !== 'all' && !dates.includes(S.date)) S.date = 'all';
+  $('fDate').innerHTML = '<option value="all">전체 날짜</option>' + dates.map((d) => '<option value="' + d + '">' + fmtDate(d) + '</option>').join('');
+  $('fDate').value = S.date;
+  const inDate = CARDS.filter(byDate);
+  const topics = [...new Set(inDate.filter((c) => c.kind === 'mistake').map((c) => c.topic))];
+  const opts = [['all', '실수 + 표현 전체'], [MISTAKES_ONLY, '실수만']];
+  if (inDate.some((c) => c.kind === 'expr')) opts.push([EXPR, EXPR + '만']);
+  topics.forEach((t) => opts.push([t, t]));
+  if (!opts.some(([v]) => v === S.topic)) S.topic = 'all';
+  $('fTopic').innerHTML = opts.map(([v, l]) => '<option value="' + esc(v) + '">' + esc(l) + '</option>').join('');
+  $('fTopic').value = S.topic;
+}
+$('fDate').addEventListener('change', (e) => { S.date = e.target.value; store.set('fDate', S.date); resetDeck(); fillFilters(); render(); });
+$('fTopic').addEventListener('change', (e) => { S.topic = e.target.value; store.set('fTopic', S.topic); resetDeck(); render(); });
+function resetDeck() { S.i = 0; S.flipped = false; S.order = null; S.queue = null; S.qpos = 0; S.shown = false; }
+
+/* ---------- speech ---------- */
+function speak(text) {
+  try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.9; s.speak(u); } catch (e) {}
+}
+const SPK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+const ARR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+// any element with data-say="text" speaks it on click
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-say]'); if (b) { e.stopPropagation(); speak(b.dataset.say); } });
+
+/* ---------- tab 1: flip cards ---------- */
+function renderCards(anim) {
+  const d = deck();
+  const v = $('v-cards');
+  if (!d.length) { v.innerHTML = '<p class="empty">이 조건에 맞는 카드가 없어요.<br>위에서 날짜나 종류를 바꿔 보세요.</p>'; return; }
+  if (!S.order || S.order.length !== d.length) S.order = d.map((_, k) => k);
+  if (S.i >= d.length) S.i = 0;
+  const c = d[S.order[S.i]];
+  const expr = c.kind === 'expr';
+  const pct = (S.i + 1) / d.length * 100;
+  const front = '<button class="card' + (anim ? ' anim' : '') + '" id="flip" aria-label="카드 뒤집기">'
+    + '<span class="chips">' + (expr ? '<span class="chip expr">' + EXPR + '</span>' : '<span class="chip">' + esc(c.id + ' · ' + c.topic) + '</span>' + repeatBadge(c)) + '</span>'
+    + '<span class="label">' + (expr ? '영어로 이렇게 말해 보세요' : '하고 싶었던 말') + '</span><span class="ko">' + esc(c.ko) + '</span>'
+    + (c.hint ? '<span class="label">힌트</span><span class="hints">' + c.hint.split(' / ').map((h) => '<span>' + esc(h) + '</span>').join('') + '</span>' : '')
+    + '<span class="tap">탭해서 뒤집기</span></button>';
+  const back = '<div class="card back' + (anim ? ' anim' : '') + '">'
+    + '<span class="label">' + (expr ? 'Hunter가 쓴 표현' : '올바른 표현') + '</span><span class="en">' + esc(c.en) + '</span>'
+    + '<button class="listen" data-say="' + esc(mainEn(c)) + '">' + SPK + '듣기</button>'
+    + (expr ? '' : '<div class="sep"></div><span class="label">내 실수 → 교정</span>'
+      + '<span class="fixrow"><span class="bad">' + esc(c.bad) + '</span>' + ARR + '<span class="fix">' + esc(c.fix) + '</span></span>')
+    + (c.why ? '<div class="why">' + lines(c.why) + '</div>' : '')
+    + (expr ? '' : repeatLine(c))
+    + '<button class="tap" id="flip" style="background:none;border:0;padding:8px">탭해서 앞면으로</button></div>';
+  v.innerHTML = '<div class="progress"><span>' + fmtDate(c.date) + '</span><span>' + (S.i + 1) + ' / ' + d.length + '</span></div>'
+    + '<div class="bar"><i style="width:' + pct + '%"></i></div>'
+    + (S.flipped ? back : front)
+    + '<div class="row2"><button class="btn" id="prev">이전</button><button class="btn primary" id="next">다음</button></div>'
+    + '<button class="toggle" id="shuffle" aria-pressed="' + S.shuffled + '">' + (S.shuffled ? '순서대로 보기' : '섞어서 보기') + '</button>';
+  $('flip').onclick = () => { S.flipped = !S.flipped; renderCards(true); };
+  $('prev').onclick = () => { S.i = (S.i - 1 + d.length) % d.length; S.flipped = false; renderCards(true); };
+  $('next').onclick = () => { S.i = (S.i + 1) % d.length; S.flipped = false; renderCards(true); };
+  $('shuffle').onclick = () => {
+    S.shuffled = !S.shuffled; S.i = 0; S.flipped = false;
+    S.order = d.map((_, k) => k);
+    if (S.shuffled) for (let k = S.order.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [S.order[k], S.order[j]] = [S.order[j], S.order[k]]; }
+    renderCards(true);
+  };
+  swipe($('v-cards').querySelector('.card'), () => $('next').click(), () => $('prev').click());
+}
+function swipe(el, left, right) {
+  if (!el) return;
+  let x0 = null, y0 = 0;
+  el.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchend', (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { e.preventDefault(); dx < 0 ? left() : right(); }
+  });
+}
+
+/* ---------- tab 2: mistake list ---------- */
+function renderList() {
+  const d = deck().filter((c) => c.kind === 'mistake');
+  const reps = NOTES.filter((n) => n.type === '반복' && (S.date === 'all' || noteDates(n).includes(S.date)));
+  let html = '';
+  if (reps.length) {
+    html += '<div class="section-title">단골 실수 · 자주 틀리는 것</div>' + reps.map((n) => '<div class="repeat">'
+      + '<div class="head"><b>' + esc(n.ko) + '</b><span class="n">' + n.refs.length + '번 틀림</span></div>'
+      + '<span class="e">' + esc(n.en) + '</span>' + (n.why ? '<span class="w">' + lines(n.why) + '</span>' : '') + '</div>').join('');
+  }
+  html += '<div class="count">실수 ' + d.length + '개</div>'
+    + (d.length ? d.map((c) => '<div class="item">'
+      + '<div class="top"><span class="id">' + esc(c.date + ' ' + c.id) + '</span><span class="k">' + esc(c.ko) + '</span>' + repeatBadge(c) + '</div>'
+      + '<div class="pair"><span class="tag b">내 말</span><span class="bad">' + esc(c.bad) + '</span></div>'
+      + '<div class="pair"><span class="tag f">교정</span><span class="fix">' + esc(c.fix) + '</span></div>'
+      + '<div class="w">' + lines(c.why) + '</div></div>').join('')
+      : '<p class="empty">이 조건에 맞는 실수 카드가 없어요.</p>');
+  $('v-list').innerHTML = html;
+}
+
+/* ---------- tab 3: spaced repetition ---------- */
+// interval in days after a grade; 0 = again today
+function nextIv(prev, g) {
+  if (g === 'again') return 0;
+  if (g === 'hard') return Math.max(1, Math.round(prev * 1.2));
+  if (g === 'good') return prev ? Math.max(prev + 1, Math.round(prev * 2.5)) : 3;
+  return prev ? Math.max(prev + 2, Math.round(prev * 4)) : 7;
+}
+const ivLabel = (n) => n === 0 ? '오늘 한 번 더' : n + '일 후';
+function dueCards() {
+  const t = today0();
+  return deck().filter((c) => { const p = S.progress[c.key]; return !p || p.due <= t; });
+}
+function renderReview() {
+  const v = $('v-review');
+  if (!S.queue) { S.queue = dueCards().map((c) => c.key); S.qpos = 0; S.shown = false; S.retried = {}; }
+  const left = S.queue.length - S.qpos;
+  const tomorrow = today0() + DAY;
+  const dueTomorrow = deck().filter((c) => { const p = S.progress[c.key]; return p && p.due > today0() && p.due <= tomorrow; }).length;
+  let html = '<div class="stats">'
+    + '<div class="stat"><span>남은 카드</span><b>' + left + '</b></div>'
+    + '<div class="stat"><span>오늘 완료</span><b class="blue">' + S.doneToday.n + '</b></div>'
+    + '<div class="stat"><span>내일 예정</span><b class="orange">' + dueTomorrow + '</b></div></div>';
+  if (left > 0) {
+    const key = S.queue[S.qpos];
+    const c = CARDS.find((x) => x.key === key);
+    const expr = c.kind === 'expr';
+    const prev = (S.progress[key] || {}).iv || 0;
+    const tag = S.retried[key] ? '<span class="again-tag">다시 보는 카드</span>' : (S.progress[key] ? '' : '<span class="chip">새 카드</span>');
+    html += '<div class="rcard"><div class="meta"><span>' + esc(fmtDate(c.date) + ' · ' + (expr ? EXPR : c.id)) + '</span>'
+      + '<span class="chips">' + (expr ? '' : repeatBadge(c)) + tag + '</span></div>'
+      + '<span class="ko">' + esc(c.ko) + '</span>' + (c.hint ? '<span class="label">힌트 · ' + esc(c.hint) + '</span>' : '')
+      + (S.shown
+        ? '<div class="answer"><span class="en">' + esc(c.en) + '</span>'
+          + (expr ? '' : '<span class="fixrow" style="font-size:15px"><span class="bad">' + esc(c.bad) + '</span>' + ARR + '<span class="fix">' + esc(c.fix) + '</span></span>')
+          + (c.why ? '<div class="why">' + lines(c.why) + '</div>' : '')
+          + (expr ? '' : repeatLine(c))
+          + '<button class="btn" data-say="' + esc(mainEn(c)) + '" style="height:44px;font-size:14px">' + SPK + ' 듣기</button></div>'
+        : '<button class="btn dark" id="reveal" style="margin-top:auto">정답 보기</button>')
+      + '</div>';
+    if (S.shown) {
+      html += '<div class="grades">' + [['again', '다시'], ['hard', '어려움'], ['good', '좋음'], ['easy', '쉬움']].map(([g, l]) =>
+        '<button class="grade ' + g + '" data-g="' + g + '"><b>' + l + '</b><small>' + ivLabel(nextIv(prev, g)) + '</small></button>').join('') + '</div>';
+    }
+  } else {
+    const plan = {};
+    deck().forEach((c) => { const p = S.progress[c.key]; if (p && p.due > today0()) { const n = Math.round((p.due - today0()) / DAY); plan[n] = (plan[n] || 0) + 1; } });
+    const rows = Object.keys(plan).map(Number).sort((a, b) => a - b).slice(0, 5);
+    html += '<div class="rcard"><span class="count">오늘 복습 끝</span>'
+      + (rows.length ? '<span class="label">다음 복습 예정</span>' + rows.map((n) => '<div class="plan"><span>' + n + '일 후</span><b>' + plan[n] + '장</b></div>').join('')
+        : '<span class="label">복습할 카드가 없어요.</span>')
+      + '</div>';
+  }
+  html += '<p class="save">' + (S.saveMode === 'db' ? '복습 기록은 내 계정에 저장돼서 다른 기기에서도 이어져요.' : '복습 기록은 이 기기에만 저장돼요.') + '</p>';
+  v.innerHTML = html;
+  if ($('reveal')) $('reveal').onclick = () => { S.shown = true; renderReview(); };
+  v.querySelectorAll('.grade').forEach((b) => b.onclick = () => grade(b.dataset.g));
+}
+function grade(g) {
+  const key = S.queue[S.qpos];
+  const prev = (S.progress[key] || {}).iv || 0;
+  const iv = nextIv(prev, g);
+  S.progress[key] = { iv, due: today0() + iv * DAY, n: ((S.progress[key] || {}).n || 0) + 1, last: Date.now() };
+  if (g === 'again') { S.queue.push(key); S.retried[key] = true; S.doneToday.again++; } else S.doneToday.n++;
+  S.qpos++; S.shown = false;
+  store.set('doneToday', S.doneToday);
+  saveProgress();
+  renderReview();
+}
+
+/* ---------- tab 4: notes ---------- */
+const NOTE_GROUPS = [['총평', 'Hunter 총평'], ['문법', '핵심 문법'], ['발음', '발음'], ['단위', '단위 환산'], ['반복', '단골 실수']];
+function renderNotes() {
+  const dates = [...new Set(NOTES.map((n) => n.date))].sort().reverse().filter((d) => S.date === 'all' || d === S.date);
+  const html = dates.map((d) => {
+    const mine = NOTES.filter((n) => n.date === d);
+    return '<div class="note-day"><h2>' + fmtDate(d) + '</h2>' + NOTE_GROUPS.map(([type, title]) => {
+      const rows = mine.filter((n) => n.type === type);
+      if (!rows.length) return '';
+      return '<h3>' + title + '</h3>' + rows.map((n) => '<div class="note"><span class="t">' + esc(n.ko) + '</span>'
+        + (type === '발음'
+          ? '<span class="say-row">' + n.en.split(' / ').map((w) => '<button class="say" data-say="' + esc(w) + '">' + SPK + esc(w) + '</button>').join('') + '</span>'
+          : '<span class="e">' + esc(n.en) + '</span>')
+        + (n.why ? '<span class="w">' + lines(n.why) + '</span>' : '') + '</div>').join('');
+    }).join('') + '</div>';
+  }).join('');
+  $('v-notes').innerHTML = html || '<p class="empty">이 날짜에는 노트가 없어요.</p>';
+}
+
+/* ---------- persistence: account db when available, else this device ---------- */
+let dbRef = null, saveTimer = null;
+function saveProgress() {
+  store.set('progress', S.progress);
+  if (!dbRef) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    dbRef.set({ cards: S.progress, updated: Date.now() }).catch(() => setTimeout(() => dbRef.set({ cards: S.progress, updated: Date.now() }).catch(() => {}), 1500 + Math.random() * 1000));
+  }, 400);
+}
+(async () => {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!db || !user) return;
+    const uid = await user.id();
+    if (!uid) return;
+    dbRef = db.doc('data/users/' + uid + '/srs');
+    const snap = await dbRef.get();
+    if (snap.exists) {
+      const remote = (snap.data() || {}).cards || {};
+      // keep whichever record per card was graded last
+      Object.keys(remote).forEach((k) => { const l = S.progress[k]; if (!l || (remote[k].last || 0) >= (l.last || 0)) S.progress[k] = remote[k]; });
+      store.set('progress', S.progress);
+    }
+    S.saveMode = 'db';
+    if (!snap.exists && Object.keys(S.progress).length) saveProgress();
+    if (S.view === 'review' && S.qpos === 0 && !S.shown) S.queue = null;
+    render();
+  } catch (e) { /* stays on device storage */ }
+})();
+
+/* ---------- tab 5: listen (reads one lesson aloud: Korean, key expression, pause, English twice with time to repeat, point) ---------- */
+const L = (() => {
+  const synth = window.speechSynthesis;
+  let rate = store.get('listenRate', 1), gap = store.get('listenFollow', 1.4);
+  let items = [], Q = [], date = '', sig = '', pos = 0, playing = false, token = 0, timer = null, tick = null, stepAt = 0, wake = null, voices = [];
+  if (synth) { const lv = () => { voices = synth.getVoices(); }; lv(); synth.onvoiceschanged = lv; }
+  const pick = (lang) => {
+    const list = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith(lang));
+    if (lang === 'en') return list.find((v) => /en[-_]US/i.test(v.lang) && /Samantha|Google|Natural|Aria|Jenny/i.test(v.name)) || list.find((v) => /en[-_]US/i.test(v.lang)) || list[0];
+    return list.find((v) => /Google|Natural|Yuna|SunHi/i.test(v.name)) || list[0];
+  };
+  // written notes → something a voice can read: drop "내가 한 말" asides, read arrows/equals/slashes as pauses, "(A X)" as "A 아니에요"
+  const sayable = (s) => String(s || '')
+    .replace(/\(?\s*내가 한 말[^)]*\)?/g, '')
+    .replace(/\(([^()]*?)\s+X\)/g, ', $1 아니에요')
+    .replace(/\s+X(?=[\s,.)]|$)/g, ' 아니에요')
+    .replace(/[→=+~\/]/g, ', ').replace(/[()]/g, ', ')
+    .replace(/\s*,\s*(,\s*)*/g, ', ').replace(/,\s*\./g, '.').replace(/\s+/g, ' ').replace(/^[\s,]+|[\s,]+$/g, '');
+  // split mixed text so English runs go to the English voice and the rest to the Korean voice
+  const langParts = (s) => {
+    const out = []; let last = 0;
+    const add = (lang, t) => { t = t.replace(/^[\s,.]+|[\s,]+$/g, ''); if (!/[A-Za-z가-힣0-9]/.test(t)) return;
+      out.push({ lang, t }); };
+    String(s).replace(/[A-Za-z][A-Za-z0-9'’-]*(?:[ ,]+[A-Za-z0-9'’-]+)*/g, (m, off) => {
+      if (/^[A-Za-z]$/.test(m) && m !== 'a' && m !== 'I') return m; // stray single letters stay with Korean
+      add('ko', s.slice(last, off)); add('en', m); last = off + m.length; return m;
+    });
+    add('ko', s.slice(last));
+    return out;
+  };
+  const hintText = (h) => String(h || '').replace(/\s*\([^()]*\bX\)/g, '').trim();
+  const num = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+  const count = (n) => n <= 10 ? num[n] : n < 20 ? '열' + num[n - 10] : String(n);
+
+  function steps() {
+    const m = items.filter((c) => c.kind === 'mistake').length, x = items.length - m;
+    const what = [m ? '실수 ' + count(m) + ' 개' : '', x ? '헌터 표현 ' + count(x) + ' 개' : ''].filter(Boolean).join('와 ');
+    const d = +date.slice(2, 4) + '월 ' + +date.slice(4, 6) + '일';
+    const q = [{ i: -1, lang: 'ko', say: d + ' 복습. ' + what + '를 들어 봅니다.', lab: '시작', pause: 0.6 }];
+    let topic = '';
+    items.forEach((c, i) => {
+      if (c.topic !== topic) { topic = c.topic; q.push({ i, lang: 'ko', say: '주제. ' + topic.replace(/^[A-Z]\.\s*/, '') + '.', lab: '주제', pause: 0.5 }); }
+      const h = hintText(c.hint), en = mainEn(c);
+      q.push({ i, part: 'ko', lang: 'ko', say: (i + 1) + '번. ' + c.ko, lab: '하고 싶은 말', show: c.ko, pause: 0.8 });
+      if (h) {
+        q.push({ i, part: 'h', lang: 'ko', say: '핵심 표현.', lab: '핵심 표현', show: h, en: true, pause: 0.2 });
+        q.push({ i, part: 'h', lang: 'en', say: h.replace(/\s*~\s*/g, ', '), lab: '핵심 표현', show: h, en: true, slow: true, pause: 2.5 });
+      } else q.push({ i, part: 'ko', silent: true, lang: 'ko', say: '', lab: '잠깐 생각', show: '…', pause: 2.5 });
+      q.push({ i, part: 'en', lang: 'en', say: en, lab: '맞는 표현 1/2 · 따라 말해 보세요', show: en, en: true, slow: true, follow: true });
+      q.push({ i, part: 'en', lang: 'en', say: en, lab: '맞는 표현 2/2 · 한 번 더', show: en, en: true, slow: true, follow: true });
+      const tip = langParts(sayable(c.why));
+      tip.forEach((p, k) => q.push({ i, part: 'tip', lang: p.lang, say: p.t, lab: c.kind === 'mistake' ? '주의 · 문법' : '설명', show: c.why, slow: true, pause: k === tip.length - 1 ? 1 : 0.15 }));
+      q.push({ i, part: 'en', lang: 'en', say: en, lab: '마지막으로 한 번 더 · 따라 말해 보세요', show: en, en: true, slow: true, follow: true });
+    });
+    const last = items.length;
+    if (m) NOTES.filter((n) => n.type === '반복' && noteDates(n).includes(date)).forEach((n) => {
+      q.push({ i: last, lang: 'ko', say: '단골 실수. ' + n.ko + '.', lab: '단골 실수', show: n.ko, pause: 0.4 });
+      n.en.split(' / ').forEach((s) => q.push({ i: last, lang: 'en', say: s, lab: '단골 실수', show: s, en: true, slow: true, pause: 0.8 }));
+    });
+    q.push({ i: last, lang: 'ko', say: d + ' 복습 끝.', lab: '끝', pause: 0 });
+    return q;
+  }
+  const estStep = (s) => {
+    const r = rate * (s.lang === 'en' ? (s.slow ? 0.78 : 0.92) : (s.slow ? 0.9 : 1));
+    const talk = s.silent ? 0 : s.lang === 'en' ? s.say.split(/\s+/).length / 2.5 / r : s.say.replace(/\s/g, '').length / 6 / r + 0.3;
+    return talk + (s.follow ? Math.max(2.5, talk * gap + 1) : s.pause / (s.silent ? 1 : rate));
+  };
+  const estFrom = (k) => Q.slice(k).reduce((a, s) => a + estStep(s), 0);
+  const mmss = (t) => { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  function showTime() {
+    if (!$('lNow')) return;
+    const total = estFrom(0), k = Math.min(pos, Q.length);
+    let at = total - estFrom(k);
+    if (playing && stepAt && k < Q.length) at += Math.min((Date.now() - stepAt) / 1000, estStep(Q[k]));
+    $('lNow').textContent = mmss(at);
+    $('lLeft').textContent = '-' + mmss(total - at);
+    $('lBar').style.width = (total ? at / total * 100 : 0) + '%';
+    const n = k >= Q.length ? items.length : Q[k].i < 0 ? 0 : Math.min(Q[k].i + 1, items.length);
+    $('lCount').textContent = n + ' / ' + items.length;
+  }
+  function highlight(s) {
+    document.querySelectorAll('.litem.on').forEach((e) => e.classList.remove('on'));
+    document.querySelectorAll('.litem .cur').forEach((e) => e.classList.remove('cur'));
+    const it = $('li' + s.i);
+    if (it) { it.classList.add('on'); if (s.part === 'ko' && !s.silent && playing) it.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+    const part = s.part && s.part !== 'ko' ? $('lp' + s.i + s.part) : null;
+    if (part) part.classList.add('cur');
+    $('lLab').textContent = s.lab;
+    const t = $('lTxt'); t.textContent = s.show || s.say; t.className = 'txt' + (s.en ? ' en' : '');
+    showTime();
+  }
+  function run() {
+    if (!playing) return;
+    if (pos >= Q.length) { stop(true); return; }
+    const s = Q[pos], my = ++token;
+    stepAt = Date.now();
+    highlight(s);
+    if (s.silent) { pos++; timer = setTimeout(run, s.pause * 1000); return; }
+    const u = new SpeechSynthesisUtterance(s.say);
+    u.lang = s.lang === 'ko' ? 'ko-KR' : 'en-US';
+    const v = pick(s.lang); if (v) u.voice = v;
+    u.rate = rate * (s.lang === 'en' ? (s.slow ? 0.78 : 0.92) : (s.slow ? 0.9 : 1));
+    const t0 = Date.now();
+    const after = () => {
+      if (my !== token || !playing) return;
+      const said = (Date.now() - t0) / 1000;
+      const wait = s.follow ? Math.max(2.5, said * gap + 1) * 1000 : s.pause * 1000 / rate;
+      pos++; timer = setTimeout(run, wait);
+    };
+    u.onend = after;
+    u.onerror = (e) => { if (e.error === 'interrupted' || e.error === 'canceled') return; after(); };
+    synth.speak(u);
+  }
+  async function keepAwake(on) {
+    try {
+      if (on && 'wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); }
+      if (!on && wake) { await wake.release(); wake = null; }
+    } catch (e) { wake = null; }
+  }
+  document.addEventListener('visibilitychange', () => { if (playing && document.visibilityState === 'visible') keepAwake(true); });
+  function setIcon() {
+    if (!$('lPlayIc')) return;
+    $('lPlayIc').innerHTML = playing ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4v16l13-8z"/>';
+    $('lPlay').setAttribute('aria-label', playing ? '일시정지' : '재생');
+  }
+  function start() {
+    if (!synth) { $('lLab').textContent = '읽어 주기 안 됨'; $('lTxt').textContent = '이 브라우저는 읽어 주기 기능을 지원하지 않아요. 크롬이나 사파리로 열어 주세요.'; return; }
+    if (pos >= Q.length) pos = 0;
+    playing = true; clearInterval(tick); tick = setInterval(showTime, 1000); setIcon(); keepAwake(true);
+    synth.cancel(); clearTimeout(timer); run();
+  }
+  function stop(done) {
+    const was = playing;
+    playing = false; token++; clearTimeout(timer); clearInterval(tick);
+    if (was && synth) synth.cancel();
+    setIcon(); keepAwake(false);
+    if (!$('lLab')) return;
+    if (done) { pos = Q.length; showTime(); pos = 0; $('lLab').textContent = '끝'; $('lTxt').textContent = '수고했어요. 다시 누르면 처음부터 들어요.'; $('lTxt').className = 'txt'; }
+    else showTime();
+  }
+  function jump(i) {
+    const k = Q.findIndex((s) => s.i === i && s.part === 'ko');
+    if (k < 0) return;
+    pos = k;
+    if (playing) { token++; clearTimeout(timer); synth.cancel(); setTimeout(run, 120); }
+    else highlight(Q[pos]);
+  }
+  const curItem = () => { for (let k = Math.min(pos, Q.length - 1); k >= 0; k--) if (Q[k].i >= 0 && Q[k].i < items.length) return Q[k].i; return -1; };
+  function segHtml(id, val, opts) {
+    return '<span class="seg" id="' + id + '">' + opts.map(([v, l]) => '<button data-v="' + v + '" aria-pressed="' + (v === val) + '">' + l + '</button>').join('') + '</span>';
+  }
+
+  function render() {
+    const dates = [...new Set(CARDS.map((c) => c.date))].sort();
+    const d = S.date === 'all' ? dates[dates.length - 1] : S.date;
+    const list = deck().filter((c) => c.date === d);
+    const nextSig = d + '|' + list.map((c) => c.key).join(',');
+    if (nextSig !== sig) { stop(false); sig = nextSig; date = d; items = list; Q = steps(); pos = 0; }
+    let html = '<div class="lp" role="region" aria-label="플레이어">'
+      + '<div class="lhead"><b>' + fmtDate(date) + '</b><span id="lCount"></span></div>'
+      + '<div class="now" aria-live="polite"><span class="lab" id="lLab">재생을 누르면 처음부터 읽어 줘요</span>'
+      + '<span class="txt" id="lTxt">한국말 → 핵심 표현 → (잠깐 생각) → 맞는 영어 2번 따라 하기 → 주의·문법</span></div>'
+      + '<div class="barrow"><span class="t" id="lNow">0:00</span><div class="bar"><i id="lBar"></i></div><span class="t" id="lLeft"></span></div>'
+      + '<div class="ctrl"><button class="ic" id="lPrev" aria-label="이전 항목"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>'
+      + '<button class="ic play" id="lPlay" aria-label="재생"><svg viewBox="0 0 24 24" id="lPlayIc"><path d="M7 4v16l13-8z"/></svg></button>'
+      + '<button class="ic" id="lNext" aria-label="다음 항목"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div>'
+      + '<div class="opts"><span class="opt">속도 ' + segHtml('lRate', rate, [[0.8, '느리게'], [1, '보통'], [1.2, '빠르게']]) + '</span>'
+      + '<span class="opt">따라 할 시간 ' + segHtml('lGap', gap, [[1, '짧게'], [1.4, '보통'], [2, '길게']]) + '</span></div></div>'
+      + '<p class="lnote">' + (S.date === 'all' ? '날짜를 고르면 그 수업을 들어요. 지금은 가장 최근 수업이에요. ' : '')
+      + '위 종류 선택에서 실수만, Hunter 표현만, 둘 다를 고를 수 있어요. 재생 중엔 화면을 켜 두세요. 폰에 따라 화면이 꺼지면 멈출 수 있어요.</p>';
+    let topic = '';
+    if (!items.length) html += '<p class="empty">이 조건에 맞는 카드가 없어요.</p>';
+    items.forEach((c, i) => {
+      if (c.topic !== topic) { topic = c.topic; html += '<div class="ltopic">' + esc(topic) + '</div>'; }
+      const h = hintText(c.hint);
+      html += '<div class="litem" id="li' + i + '"><span class="num">' + (i + 1) + '</span><div class="lb">'
+        + '<button class="ko" data-ljump="' + i + '" aria-label="' + (i + 1) + '번부터 듣기">' + esc(c.ko) + '</button>'
+        + (h ? '<div class="row" id="lp' + i + 'h"><b>핵심</b><span class="en key">' + esc(h) + '</span></div>' : '')
+        + '<div class="row" id="lp' + i + 'en"><b>맞는 표현</b><span class="en">' + esc(mainEn(c)) + '</span></div>'
+        + (c.why ? '<div class="tip" id="lp' + i + 'tip">' + lines(c.why) + '</div>' : '') + '</div></div>';
+    });
+    if (items.some((c) => c.kind === 'mistake')) NOTES.filter((n) => n.type === '반복' && noteDates(n).includes(date)).forEach((n) => {
+      html += '<div class="lrecap"><b>' + LOOP + ' 단골 실수 · ' + esc(n.ko) + '</b><span>' + n.en.split(' / ').map(esc).join('<br>') + '</span></div>';
+    });
+    $('v-listen').innerHTML = html;
+    setHdr();
+    $('lPlay').onclick = () => playing ? stop(false) : start();
+    $('lNext').onclick = () => { const i = curItem(); if (i + 1 < items.length) jump(i + 1); };
+    $('lPrev').onclick = () => { const i = curItem(); if (i < 0) return; const k = Q.findIndex((s) => s.i === i && s.part === 'ko'); jump(pos > k + 1 || i === 0 ? i : i - 1); };
+    $('v-listen').onclick = (e) => { const b = e.target.closest('[data-ljump]'); if (!b) return; jump(+b.dataset.ljump); if (!playing) start(); };
+    const seg = (id, set) => { $(id).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; set(+b.dataset.v); $(id).querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); showTime(); }; };
+    seg('lRate', (v) => { rate = v; store.set('listenRate', v); });
+    seg('lGap', (v) => { gap = v; store.set('listenFollow', v); });
+    setIcon();
+    if (pos > 0 && pos < Q.length) highlight(Q[pos]); else showTime();
+  }
+  function setHdr() { document.documentElement.style.setProperty('--hdr', document.querySelector('header').offsetHeight + 'px'); }
+  window.addEventListener('resize', setHdr);
+  return { render, stop: () => stop(false) };
+})();
+
+/* ---------- tabs ---------- */
+const VIEWS = ['cards', 'list', 'review', 'notes', 'listen'];
+const TITLES = { cards: '카드', list: '실수 모음', review: '오늘의 복습', notes: '노트', listen: '듣기 복습' };
+function setView(v) {
+  if (v !== 'listen') L.stop();
+  S.view = v; store.set('view', v);
+  VIEWS.forEach((k) => { $('v-' + k).hidden = k !== v; $('t-' + k).setAttribute('aria-selected', String(k === v)); });
+  if (v === 'review') S.queue = null;
+  render();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('nav button').forEach((b) => b.onclick = () => setView(b.dataset.v));
+function render() {
+  $('title').textContent = TITLES[S.view];
+  const n = new Set(CARDS.map((c) => c.date)).size;
+  const m = CARDS.filter((c) => c.kind === 'mistake').length;
+  $('sub').textContent = 'Hunter · 수업 ' + n + '회 · 실수 ' + m + ' · 표현 ' + (CARDS.length - m);
+  $('fTopic').disabled = S.view === 'notes';
+  if (S.view === 'cards') renderCards(false);
+  else if (S.view === 'list') renderList();
+  else if (S.view === 'review') renderReview();
+  else if (S.view === 'listen') L.render();
+  else renderNotes();
+}
+fillFilters();
+const startView = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : store.get('view', 'cards');
+setView(startView);
+</script>
