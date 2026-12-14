@@ -45,8 +45,27 @@ header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; backg
 .brand { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .brand h1 { margin: 0; font-size: 20px; font-weight: 700; text-wrap: balance; }
 .brand span { font-size: 12px; color: var(--muted); }
-.filters { display: flex; gap: 8px; }
-.filters select { flex: 1 1 0; min-width: 0; height: 40px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface); padding: 0 10px; font-size: 14px; }
+.filters { display: flex; align-items: center; gap: 8px; position: relative; }
+.date-btn { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 11px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.date-btn svg { width: 15px; height: 15px; color: var(--blue); flex-shrink: 0; }
+.checks { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.checks.off { opacity: .4; pointer-events: none; }
+.chk { display: inline-flex; align-items: center; gap: 5px; height: 38px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 13px; font-weight: 600; cursor: pointer; user-select: none; white-space: nowrap; }
+.chk input { width: 15px; height: 15px; margin: 0; accent-color: var(--blue); cursor: pointer; }
+.cal-pop { position: absolute; left: 0; top: calc(100% + 6px); width: min(310px, 100%); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 14px; padding: 12px; box-shadow: 0 10px 28px rgba(0,0,0,.18); z-index: 20; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+.cal-nav { display: inline-flex; align-items: center; gap: 6px; }
+.cal-nav button { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); background: var(--sunk); font-size: 15px; font-weight: 700; display: grid; place-items: center; }
+.cal-nav b { font-size: 14px; min-width: 82px; text-align: center; }
+.cal-all { height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 12px; font-weight: 600; }
+.cal-all.on { background: var(--blue); color: #fff; border-color: var(--blue); }
+.cal-wk { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.cal-day { height: 34px; border-radius: 8px; border: 0; background: transparent; font-size: 13px; color: var(--muted); opacity: .35; pointer-events: none; position: relative; font-variant-numeric: tabular-nums; }
+.cal-day.has { opacity: 1; color: var(--fg); font-weight: 700; background: var(--blue-soft); pointer-events: auto; }
+.cal-day.sel { background: var(--blue); color: #fff; }
+:root[data-theme="dark"] .cal-day.sel, :root[data-theme="dark"] .cal-all.on { color: #141417; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cal-day.sel, :root:not([data-theme="light"]) .cal-all.on { color: #141417; } }
 
 main { flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .view { display: flex; flex-direction: column; gap: 14px; }
@@ -158,28 +177,29 @@ nav button { height: 60px; border: 0; background: none; border-radius: 12px; dis
 nav button[aria-selected="true"] { color: var(--blue); background: var(--blue-soft); }
 nav svg { width: 22px; height: 22px; }
 
-/* listen tab: sticky player under the header, script list below; the line being read is lit */
-.lp { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--hdr, 96px)); z-index: 4; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 10px; }
-.lp .lhead { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* listen tab: compact sticky player under the header, script list below */
+.lp { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--hdr, 96px)); z-index: 4; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: grid; gap: 6px; }
+.lp .lhead { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .lp .lhead b { color: var(--fg); }
-.lp .now { min-height: 4.6em; }
-.lp .lab { display: block; font-size: 13.5px; color: var(--muted); letter-spacing: .02em; margin-bottom: 2px; }
-.lp .txt { display: block; font-size: 21px; font-weight: 700; line-height: 1.35; text-wrap: balance; }
-.lp .txt.en { color: var(--blue); font-size: 24px; }
-.lp .barrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
-.lp .t { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 3.2em; }
+.lp .now { min-height: 2.8em; }
+.lp .lab { display: block; font-size: 11.5px; color: var(--muted); letter-spacing: .02em; margin-bottom: 1px; }
+.lp .txt { display: block; font-size: 15.5px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
+.lp .txt.en { color: var(--blue); font-size: 17px; }
+.lp .barrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.lp .t { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 2.9em; }
 .lp .t:last-child { text-align: right; }
-.lp .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.lp .bar { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
 .lp .bar i { display: block; height: 100%; width: 0; background: var(--blue); }
-.lp .ctrl { display: flex; align-items: center; justify-content: center; gap: 18px; }
-.lp .ic { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; }
-.lp .ic svg { width: 20px; height: 20px; fill: currentColor; }
-.lp .ic.play { width: 60px; height: 60px; border: 0; background: var(--blue); color: var(--surface); }
-.lp .ic.play svg { width: 26px; height: 26px; }
-.lp .opts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; font-size: 13px; color: var(--muted); }
-.lp .opt { display: inline-flex; align-items: center; gap: 6px; }
-.lp .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.lp .seg button { border: 0; background: transparent; padding: 4px 10px; font-size: 13px; color: var(--muted); }
+.lp .ctrl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 5px; padding-top: 2px; }
+.lp .ctrl { display: flex; align-items: center; justify-content: center; gap: 5px; }
+.lp .ic { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; padding: 0; }
+.lp .ic svg { width: 14px; height: 14px; fill: currentColor; }
+.lp .ic.play { width: 42px; height: 42px; border: 0; background: var(--blue); color: var(--surface); }
+.lp .ic.play svg { width: 19px; height: 19px; }
+.lp .side-opt { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.lp .side-opt .ol { font-size: 10px; color: var(--muted); line-height: 1; }
+.lp .seg { display: inline-flex; width: 100%; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.lp .seg button { flex: 1 1 0; min-width: 0; border: 0; background: transparent; padding: 4px 2px; font-size: 10.5px; color: var(--muted); white-space: nowrap; }
 .lp .seg button[aria-pressed="true"] { background: var(--blue-soft); color: var(--blue); font-weight: 700; }
 .lnote { font-size: 12.5px; color: var(--muted); margin: 12px 2px 0; line-height: 1.5; }
 .ltopic { font-size: 13px; font-weight: 700; color: var(--muted); margin: 18px 2px 6px; }
@@ -204,8 +224,15 @@ nav svg { width: 22px; height: 22px; }
   <header>
     <div class="brand"><h1 id="title">카드</h1><span id="sub"></span></div>
     <div class="filters" id="filters">
-      <select id="fDate" aria-label="수업 날짜"></select>
-      <select id="fTopic" aria-label="종류와 주제"></select>
+      <button type="button" class="date-btn" id="fDateBtn" aria-expanded="false" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span id="fDateLbl">전체 날짜</span><span>▾</span>
+      </button>
+      <div class="checks" id="fChecks">
+        <label class="chk"><input type="checkbox" id="fMistake"><span>실수</span></label>
+        <label class="chk"><input type="checkbox" id="fExpr"><span>Hunter 표현</span></label>
+      </div>
+      <div class="cal-pop" id="calPop" hidden role="dialog" aria-label="수업 날짜 선택"></div>
     </div>
   </header>
   <main>
@@ -268,7 +295,9 @@ const store = {
 };
 
 const S = {
-  view: 'cards', date: store.get('fDate', 'all'), topic: store.get('fTopic', 'all'),
+  view: 'cards', date: store.get('fDate', 'all'),
+  showMistake: store.get('showMistake', true), showExpr: store.get('showExpr', true),
+  calYM: null,
   i: 0, flipped: false, shuffled: false, order: null,
   progress: store.get('progress', {}), saveMode: 'local',
   queue: null, qpos: 0, shown: false, retried: {}, doneToday: store.get('doneToday', { day: 0, n: 0, again: 0 })
@@ -281,27 +310,59 @@ if (S.doneToday.day !== today0()) S.doneToday = { day: today0(), n: 0, again: 0 
 
 const byDate = (c) => S.date === 'all' || c.date === S.date;
 function deck() {
-  return CARDS.filter((c) => byDate(c) && (S.topic === 'all'
-    || (S.topic === MISTAKES_ONLY ? c.kind === 'mistake' : c.topic === S.topic)));
+  return CARDS.filter((c) => byDate(c) && ((c.kind === 'mistake' && S.showMistake) || (c.kind === 'expr' && S.showExpr)));
 }
 
-/* ---------- filters ---------- */
+/* ---------- filters (calendar + checkboxes) ---------- */
+const ALL_DATES = [...new Set(CARDS.map((c) => c.date))].sort();
+const DATE_SET = new Set(ALL_DATES);
+function ymOf(d) { return [2000 + +d.slice(0, 2), +d.slice(2, 4)]; }
 function fillFilters() {
-  const dates = [...new Set(CARDS.map((c) => c.date))].sort().reverse();
-  if (S.date !== 'all' && !dates.includes(S.date)) S.date = 'all';
-  $('fDate').innerHTML = '<option value="all">전체 날짜</option>' + dates.map((d) => '<option value="' + d + '">' + fmtDate(d) + '</option>').join('');
-  $('fDate').value = S.date;
-  const inDate = CARDS.filter(byDate);
-  const topics = [...new Set(inDate.filter((c) => c.kind === 'mistake').map((c) => c.topic))];
-  const opts = [['all', '실수 + 표현 전체'], [MISTAKES_ONLY, '실수만']];
-  if (inDate.some((c) => c.kind === 'expr')) opts.push([EXPR, EXPR + '만']);
-  topics.forEach((t) => opts.push([t, t]));
-  if (!opts.some(([v]) => v === S.topic)) S.topic = 'all';
-  $('fTopic').innerHTML = opts.map(([v, l]) => '<option value="' + esc(v) + '">' + esc(l) + '</option>').join('');
-  $('fTopic').value = S.topic;
+  if (S.date !== 'all' && !DATE_SET.has(S.date)) S.date = 'all';
+  $('fDateLbl').textContent = S.date === 'all' ? '전체 날짜' : fmtDate(S.date);
+  $('fMistake').checked = !!S.showMistake;
+  $('fExpr').checked = !!S.showExpr;
 }
-$('fDate').addEventListener('change', (e) => { S.date = e.target.value; store.set('fDate', S.date); resetDeck(); fillFilters(); render(); });
-$('fTopic').addEventListener('change', (e) => { S.topic = e.target.value; store.set('fTopic', S.topic); resetDeck(); render(); });
+function renderCal() {
+  const ref = S.date !== 'all' ? S.date : (ALL_DATES[ALL_DATES.length - 1] || '261201');
+  if (!S.calYM) S.calYM = ymOf(ref);
+  const [y, m] = S.calYM;
+  const firstDow = new Date(y, m - 1, 1).getDay();
+  const lastDay = new Date(y, m, 0).getDate();
+  const yy = String(y).slice(2), mm = String(m).padStart(2, '0');
+  let cells = '';
+  for (let k = 0; k < firstDow; k++) cells += '<span></span>';
+  for (let d = 1; d <= lastDay; d++) {
+    const code = yy + mm + String(d).padStart(2, '0');
+    const has = DATE_SET.has(code), sel = S.date === code;
+    cells += '<button type="button" class="cal-day' + (has ? ' has' : '') + (sel ? ' sel' : '') + '"' + (has ? ' data-cd="' + code + '"' : ' disabled') + '>' + d + '</button>';
+  }
+  $('calPop').innerHTML = '<div class="cal-head"><div class="cal-nav">'
+    + '<button type="button" id="calPrev" aria-label="이전 달">‹</button><b>' + y + '년 ' + m + '월</b>'
+    + '<button type="button" id="calNext" aria-label="다음 달">›</button></div>'
+    + '<button type="button" class="cal-all' + (S.date === 'all' ? ' on' : '') + '" data-cd="all">전체 날짜</button></div>'
+    + '<div class="cal-wk"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>'
+    + '<div class="cal-grid">' + cells + '</div>';
+}
+function toggleCal(open) {
+  const pop = $('calPop');
+  const show = open === undefined ? pop.hidden : open;
+  if (show) { S.calYM = ymOf(S.date !== 'all' ? S.date : (ALL_DATES[ALL_DATES.length - 1] || '261201')); renderCal(); }
+  pop.hidden = !show;
+  $('fDateBtn').setAttribute('aria-expanded', String(show));
+}
+$('fDateBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleCal(); });
+$('calPop').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (e.target.closest('#calPrev')) { let [y, m] = S.calYM; m--; if (m < 1) { m = 12; y--; } S.calYM = [y, m]; renderCal(); return; }
+  if (e.target.closest('#calNext')) { let [y, m] = S.calYM; m++; if (m > 12) { m = 1; y++; } S.calYM = [y, m]; renderCal(); return; }
+  const b = e.target.closest('[data-cd]');
+  if (!b) return;
+  S.date = b.dataset.cd; store.set('fDate', S.date); toggleCal(false); resetDeck(); fillFilters(); render();
+});
+document.addEventListener('click', () => { if (!$('calPop').hidden) toggleCal(false); });
+$('fMistake').addEventListener('change', (e) => { S.showMistake = e.target.checked; store.set('showMistake', S.showMistake); resetDeck(); render(); });
+$('fExpr').addEventListener('change', (e) => { S.showExpr = e.target.checked; store.set('showExpr', S.showExpr); resetDeck(); render(); });
 function resetDeck() { S.i = 0; S.flipped = false; S.order = null; S.queue = null; S.qpos = 0; S.shown = false; }
 
 /* ---------- speech (Edge Neural MP3 + Web Speech fallback) ---------- */
@@ -711,13 +772,15 @@ const L = (() => {
       + '<div class="now" aria-live="polite"><span class="lab" id="lLab">재생을 누르면 처음부터 읽어 줘요</span>'
       + '<span class="txt" id="lTxt">한국말 → 핵심 표현 → (잠깐 생각) → 맞는 영어 2번 따라 하기 → 주의·문법</span></div>'
       + '<div class="barrow"><span class="t" id="lNow">0:00</span><div class="bar"><i id="lBar"></i></div><span class="t" id="lLeft"></span></div>'
+      + '<div class="ctrl-row">'
+      + '<div class="side-opt"><span class="ol">속도</span>' + segHtml('lRate', rate, [[0.8, '느림'], [1, '보통'], [1.2, '빠름']]) + '</div>'
       + '<div class="ctrl"><button class="ic" id="lPrev" aria-label="이전 항목"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>'
       + '<button class="ic play" id="lPlay" aria-label="재생"><svg viewBox="0 0 24 24" id="lPlayIc"><path d="M7 4v16l13-8z"/></svg></button>'
       + '<button class="ic" id="lNext" aria-label="다음 항목"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div>'
-      + '<div class="opts"><span class="opt">속도 ' + segHtml('lRate', rate, [[0.8, '느리게'], [1, '보통'], [1.2, '빠르게']]) + '</span>'
-      + '<span class="opt">따라 할 시간 ' + segHtml('lGap', gap, [[1, '짧게'], [1.4, '보통'], [2, '길게']]) + '</span></div></div>'
-      + '<p class="lnote">' + (S.date === 'all' ? '날짜를 고르면 그 수업을 들어요. 지금은 가장 최근 수업이에요. ' : '')
-      + '위 종류 선택에서 실수만, Hunter 표현만, 둘 다를 고를 수 있어요. 재생 중엔 화면을 켜 두세요. 폰에 따라 화면이 꺼지면 멈출 수 있어요.</p>';
+      + '<div class="side-opt"><span class="ol">따라할 시간</span>' + segHtml('lGap', gap, [[1, '짧게'], [1.4, '보통'], [2, '길게']]) + '</div>'
+      + '</div></div>'
+      + '<p class="lnote">' + (S.date === 'all' ? '달력에서 날짜를 고르면 그 수업을 들어요. 지금은 가장 최근 수업이에요. ' : '')
+      + '위 체크박스로 실수·Hunter 표현을 고를 수 있어요. 재생 중엔 화면을 켜 두세요.</p>';
     let topic = '';
     if (!items.length) html += '<p class="empty">이 조건에 맞는 카드가 없어요.</p>';
     items.forEach((c, i) => {
@@ -766,7 +829,7 @@ function render() {
   const n = new Set(CARDS.map((c) => c.date)).size;
   const m = CARDS.filter((c) => c.kind === 'mistake').length;
   $('sub').textContent = 'Hunter · 수업 ' + n + '회 · 실수 ' + m + ' · 표현 ' + (CARDS.length - m);
-  $('fTopic').disabled = S.view === 'notes';
+  $('fChecks').classList.toggle('off', S.view === 'notes');
   if (S.view === 'cards') renderCards(false);
   else if (S.view === 'list') renderList();
   else if (S.view === 'review') renderReview();
